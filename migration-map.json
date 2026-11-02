@@ -1103,7 +1103,7 @@
         "assets/library/L0-universal/rules/project-domain-glossary.md（一句顶格处置指引，禁删列省字）；SKILL.md 边界#7 同口径一句 + version；references/phase-a-checklist.md（摘要字段与 A.5 硬禁 token 各加 case_fixed，12→13）"
       ],
       "action": "新项目重跑阶段 A 即得全部整改；历史项目一律不回刷（用户裁定）。filename_case 只看磁盘真名，不依赖代际标记，对任何版本的项目都是同一事实。",
-      "_note": "立据来自两处真环境证据：① Work008 装机一小时后 AGENTS.md 被 AI 用小写路径删+建漂成 agents.md，而全库 AGENTS 类判据走 exists/能否打开判定 ⇒ 全程绿灯；② 同项目那次 MRD 3 步同步的完整会话记录复验出 8+1 条缺陷（其中 auto-finalize 的 history 逗号形状是 v9.8.0 自己写的 bug）。修完必须满足：认真绑定判绿、双写判红、装机当天 verify_stamp 不再谎报故障、纠名只改名不改一个字节。"
+      "_note": "立据来自两处真环境证据：① 一次装机一小时后 AGENTS.md 被 AI 用小写路径删+建漂成 agents.md，而全库 AGENTS 类判据走 exists/能否打开判定 ⇒ 全程绿灯；② 同项目那次 MRD 3 步同步的完整会话记录复验出 8+1 条缺陷（其中 auto-finalize 的 history 逗号形状是 v9.8.0 自己写的 bug）。修完必须满足：认真绑定判绿、双写判红、装机当天 verify_stamp 不再谎报故障、纠名只改名不改一个字节。"
     },
     {
       "_of": "9.10.0",
@@ -1117,8 +1117,8 @@
         "assets/templates/scripts/phase-a-init.mjs（S6 在 sync-scope 生成处登记 project.apps 的四桶归属：由模板自带初态 []，不进 aiDecided 也不进 notDerivable）",
         "SKILL.md（version 9.9.0→9.10.0；「持续自维护」段补一句应用清单权威源与值段禁复述；description 本批不动，瘦身单独挂账）；manifest.json（version/buildDate/description 同步；loadBearingFiles 保持 7 件、componentCounts 与 finalCounts 均不变）；README.md 与 references/phase-a-checklist.md（profile 初态快照与字段表补 project.apps、纠正 appTypes 误写）"
       ],
-      "action": "把「应用清单」从散文抬成字段：权威落 profile.project.apps，提示词值段只照抄名字，分类与做/跳结论留在 MRD 那一章；同时给校验器换上一副比宿主更严的读法（字节层体检），并补上「早该回填的参数不得继续占位」这条此前无人认领的门禁（Work009 实测下游提示词里 {项目代号} 6 处 + {MRD路径} 1 处该绑未绑）。另入账一件事：v9.9.0 落盘后发现的 4 个双回车文件（SKILL.md/live-refresh.md/harness-continuous-sync.md/project-domain-glossary.md）已按字节修复并逐字节校验（少掉的字节数＝行数、抹掉全部 \\r 前后内容相同），修复本身不改已发布的 9.9.0 历史条目。",
-      "_note": "历史项目一律不回刷（沿 R-E）：profile 缺 project.apps 键时 apps_single_source 走 SKIP 不崩、阶段 A 也不代填该键；binding_stale 在旧骨架（无「机检」列）时同样 SKIP。立据全部来自 Work009 真环境：① skill 清单显示 \"- better-coding: ---\"（双回车导致 frontmatter 整段读不到，而 42 条判据全绿）；② 同一事实在手册一页里被写四遍四种措辞（:195/:197/:201/:248）；③ profile.project.name 早已是用户确认的 notehive，下游可复制提示词仍有 7 处占位未回填。阈值 8000/45KB/160-1200/900-300 一个没动，常驻面（always_on 规则）本批零新增文字。"
+      "action": "把「应用清单」从散文抬成字段：权威落 profile.project.apps，提示词值段只照抄名字，分类与做/跳结论留在 MRD 那一章；同时给校验器换上一副比宿主更严的读法（字节层体检），并补上「早该回填的参数不得继续占位」这条此前无人认领的门禁（某真环境项目 实测下游提示词里 {项目代号} 6 处 + {MRD路径} 1 处该绑未绑）。另入账一件事：v9.9.0 落盘后发现的 4 个双回车文件（SKILL.md/live-refresh.md/harness-continuous-sync.md/project-domain-glossary.md）已按字节修复并逐字节校验（少掉的字节数＝行数、抹掉全部 \\r 前后内容相同），修复本身不改已发布的 9.9.0 历史条目。",
+      "_note": "历史项目一律不回刷（沿 R-E）：profile 缺 project.apps 键时 apps_single_source 走 SKIP 不崩、阶段 A 也不代填该键；binding_stale 在旧骨架（无「机检」列）时同样 SKIP。立据全部来自 某真环境项目 真环境：① skill 清单显示 \"- better-coding: ---\"（双回车导致 frontmatter 整段读不到，而 42 条判据全绿）；② 同一事实在手册一页里被写四遍四种措辞（:195/:197/:201/:248）；③ profile.project.name 早已是用户确认的 notehive，下游可复制提示词仍有 7 处占位未回填。阈值 8000/45KB/160-1200/900-300 一个没动，常驻面（always_on 规则）本批零新增文字。"
     },
     {
       "_of": "9.10.0",
@@ -1127,7 +1127,7 @@
         "harness-profile.json 新增 project.apps：数组，每项 { \"name\": 应用名, \"type\": \"Backend-Only | Full-Stack\", \"source\": \"MRD 章号 + 日期\" }；阶段 A 初态为 []（＝应用分类尚未产出，此时 apps_single_source 判「未验证」而非「已通过」）。它是应用清单的唯一权威源：提示词 {应用清单}/{应用} 值段、docs/prd/PRD-{应用}.md 的文件名、逐应用 PRD 在场性都从这里取。appType 降级为派生镜像（单应用场景必须与 apps[0].type 逐字相同；仍是手册分支折叠依据，本批不改折叠逻辑）"
       ],
       "action": "写入方＝1·1 Step 0（/create-proposal）；读取方＝harness-verify 的 apps_single_source 与 binding_stale、以及手册渲染。hook 不写它（auto-finalize 刻意只写 maturity.mrd/prd 与 history）。",
-      "_note": "多应用真来了的时候，appType 单值装不下、旧文档承诺的 appTypes 又从未实现——这是 Work009 里 AI 只能在提示词里即兴复述分类的根因。"
+      "_note": "多应用真来了的时候，appType 单值装不下、旧文档承诺的 appTypes 又从未实现——这是真环境里 AI 只能在提示词里即兴复述分类的根因。"
     }
   ],
   "finalCounts": {

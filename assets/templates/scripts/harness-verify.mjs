@@ -1197,7 +1197,7 @@ const STEP_BODIES = new Map();
     for (const f of fmFiles) {
       /* v9.10.0 S0-b：刻意**不走 readText** —— 它做 `.replace(/\r\n/g,'\n')`（:62），于是 `\r\r\n`
        * 在这条判据眼里恰好被治成合法形状，而宿主拿到的首行是 `---\r`、比对不相等 ⇒ 整段
-       * frontmatter 静默消失（真环境 Work009：skill 清单显示 "- better-coding: ---"，本行当时 PASS）。
+       * frontmatter 静默消失（真环境实测：skill 清单显示 "- better-coding: ---"，本行当时 PASS）。
        * BOM 也不剥：剥了就等于替宿主原谅它，归因交给下面的 byte_hygiene 点名。 */
       let raw = null;
       try { raw = fs.readFileSync(f.full, 'utf8'); } catch { bad.push(`${f.name}(读不到)`); continue; }
@@ -1256,7 +1256,7 @@ const STEP_BODIES = new Map();
 }
 
 /* ==================== Check 10c: 应用清单单源（v9.10.0 S3，FAIL） ====================
- * 立据（Work009 真环境）：profile 里没有一个装应用清单的格子，AI 只能读 MRD §4.3 即兴组织语言，
+ * 立据（真环境实测）：profile 里没有一个装应用清单的格子，AI 只能读 MRD §4.3 即兴组织语言，
  * 于是同一事实在一页里被写四遍、四种措辞（PROJECT-LIVE.md :195/:197/:201/:248），其中两句还各自
  * 下结论（"故本步不跳过"、"参数 {应用} 已绑定为 notehive"）。权威落 profile.project.apps，
  * 提示词只准照抄名字；分类与"做/跳"的结论留在 MRD 那一章。 */
@@ -1339,7 +1339,7 @@ const STEP_BODIES = new Map();
 }
 
 /* ==================== Check 10d: 已可绑参数不得滞留占位（v9.10.0 S4，FAIL） ====================
- * 立据：Work009 里 profile.project.name 早已是用户确认的 notehive（pendingPlaceholders.projectName
+ * 立据：真环境里 profile.project.name 早已是用户确认的 notehive（pendingPlaceholders.projectName
  * = filled），手册下游提示词框里却还有 6 处 `{项目代号}` + 1 处 `{MRD路径}` 没回填 —— 用户复制 2·1
  * 那段就得自己填路径。而 prompt_params 把"占位符还在"一律记成合法态，分不清"还没到"与"早该绑了"。
  * 分工：prompt_params 管"参数有没有被静默丢掉"，本行管"已可绑的有没有当轮绑掉"，互不顶替。
@@ -1920,7 +1920,7 @@ const stampRemedy = (ev, aliveElsewhere) => aliveElsewhere
    ⚠️ 只把协议开头与协议相对写法算外部引用：相对路径、data: URI、页内 #锚点 都是正当写法，
    误杀它们会让这条判据变成噪声源（与漏判同罪）。
    🔴 v9.11.0 扩射程：本条报错文案写的就是「离线双击会白屏」，但 v9.10.0 及以前**只取文件名为
-   预览.html 的那一个文件**，于是原型目录里其它可双击 HTML（实测 Work010 的 index.html 引
+   预览.html 的那一个文件**，于是原型目录里其它可双击 HTML（实测某原型的 index.html 引
    `/src/main.tsx`）完全在射程外——文案说中了症状、扫描对象守错了文件。现扩到原型目录下
    除 node_modules/dist 外的全部 .html，并新增绝对路径引用检测。
    ⚠️ 门控与判定强度一律不动：无 预览.html 仍 SKIP。把"目录已建但 预览.html 还没写"从 SKIP
@@ -2021,7 +2021,7 @@ const stampRemedy = (ev, aliveElsewhere) => aliveElsewhere
         if (got < min) hits.push(`${rel} 底线${n}${label}仅 ${got} 档（< ${min}，层级读不出来）`);
       }
 
-      // 底线⑤：正文要有行长上限，且两份交付物必须同宽——实测 Work010 只在 预览.html 设了 680px。
+      // 底线⑤：正文要有行长上限，且两份交付物必须同宽——实测曾出现只在 预览.html 设了 680px。
       // 🔴 写法必须三种都认：CSS `max-width`、JSX `maxWidth`、Tailwind `max-w-prose`/`max-w-[68ch]`
       //    （原型默认栈就是 Tailwind，只认 CSS 会把正确做了的项目误判为未做——bench 实跑复现过）。
       const MEASURE = /max-width|maxWidth|max-w-|measure|--measure/;
