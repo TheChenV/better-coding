@@ -58,6 +58,16 @@ console.log(`[selftest] lib=${LIB_ROOT}\n[selftest] proj=${PROJ} node=v${major}\
 const want = (f) => !onlyFixture || onlyFixture === f;
 
 try {
+  /* 单夹具运行（--fixture F2..F46）时先自动完成一次阶段 A 初始化：
+   * 依赖已初始化项目的夹具（如 F4 需要 .qoder/scripts/contract-drift.mjs）在独立进程里才有可测项目；
+   * 全量运行时 F1 会自己执行初始化，这里跳过以免重复。 */
+  if (!want('F1')) {
+    const init = run(path.join(SCRIPTS, 'phase-a-init.mjs'), ['--project-root', PROJ]);
+    if (!(init.code === 0 && init.stdout.includes('PHASE-A-COPY-OK'))) {
+      throw new Error(`单夹具预初始化失败: exit=${init.code} ${(init.stderr || init.stdout || '').slice(0, 300)}`);
+    }
+  }
+
   // F1 阶段 A 首装
   if (want('F1')) {
     const r = run(path.join(SCRIPTS, 'phase-a-init.mjs'), ['--project-root', PROJ]);
