@@ -1,3 +1,15 @@
+---
+id: ""              # 如 PRD-{应用}
+kind: prd
+status: draft
+version: 0.1.0
+owner: ""
+requires: []        # 上游 MRD id
+covers: []
+requirements: []    # 本应用需求编号 FR-###（供下游 covers 对账）
+outcomes: []        # 成功指标编号 SC-###
+source: ""
+---
 # PRD - 产品需求文档
 
 > **文档编号**: PRD-[项目编号]-[序号]
@@ -116,6 +128,24 @@ graph TB
 | ID | 用户故事 | 优先级 | 验收标准 |
 |----|---------|--------|----------|
 | US-{APP}-001 | 作为[角色]，我希望[行为]，以便[价值] | P0 | 见下方 Gherkin |
+
+**功能需求（FR，EARS 五句式）**:
+
+> FR 是下游 covers 对账的锚点（SPEC-BE/FE/TEST），编号 FR-{APP}-### 并登记进 frontmatter `requirements`。每条需求用 EARS 五句式之一书写，强制"触发条件+系统主语+可观测响应"；下方 Gherkin 是 FR 的场景级展开。禁模糊用语（尽量/合理/高效/美观/友好/若干/大概/尽可能）。
+>
+> | 句式 | 语法 | 示例 |
+> |------|------|------|
+> | Ubiquitous | 系统应当… | 系统应当通过 OAuth2 认证用户。 |
+> | Event | 当…时，系统应当… | 当用户提交有效凭证时，系统应当颁发会话令牌。 |
+> | State | 在…期间，系统应当… | 在会话处于活跃状态期间，系统应当每 30 分钟刷新令牌。 |
+> | Unwanted | 如果…，则系统应当… | 如果认证连续失败 5 次，则系统应当锁定账户 15 分钟。 |
+> | Optional | 对于…选项，系统应当… | 对于启用生物识别登录的选项，系统应当支持指纹认证。 |
+>
+> 机检：`node <SKILL库>/assets/kernel/ears-lint.mjs --file <本文件>`（exit 0=全 conforming；exit 1=列出非 conforming 项，建议改写，非阻断）。
+
+| FR ID | 需求陈述（EARS） | 关联 US | 优先级 |
+|-------|------------------|---------|--------|
+| FR-{APP}-001 | 当用户提交有效凭证时，系统应当颁发会话令牌。 | US-{APP}-001 | P0 |
 
 **验收标准（Gherkin）**:
 
@@ -313,6 +343,7 @@ flowchart TD
 - [ ] 应用类型已显式声明（Backend-Only / Full-Stack）
 - [ ] 每个模块 >= 3 个用户故事，ID 全局唯一（US-{APP}-{NNN}，应用前缀避免跨应用冲突）
 - [ ] 每个用户故事 >= 2 个 Gherkin 场景（正常+异常）
+- [ ] 每条 FR 用 EARS 句式书写并登记 frontmatter requirements（ears-lint exit 0）
 - [ ] 每个用户故事有异常场景（>= 2 项）和边界条件（>= 3 项）
 - [ ] 每个用户故事有前置条件（Preconditions，>= 2 项）
 - [ ] 每个用户故事有后置条件（Postconditions，>= 2 项）

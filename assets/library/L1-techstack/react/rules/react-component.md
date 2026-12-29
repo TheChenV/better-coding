@@ -1,5 +1,5 @@
 ---
-description: React组件设计规范 - 详见正文
+description: React组件设计规范 - 函数组件 + Hooks、Props 必须 TypeScript 接口、单一职责、PascalCase（≤150 行，Props ≤7 个，禁止组件内定义子组件）
 trigger: glob
 glob: **/*.tsx, **/*.jsx
 ---

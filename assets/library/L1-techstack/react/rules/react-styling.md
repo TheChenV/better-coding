@@ -1,5 +1,5 @@
 ---
-description: React样式规范 - 详见正文
+description: React样式规范 - Tailwind CSS（推荐）或 CSS Modules 统一方案、颜色/间距/字体用设计 Token、支持暗色模式与 mobile-first 响应式、禁止内联 style 与硬编码色值
 trigger: glob
 glob: **/*.tsx, **/*.jsx
 ---

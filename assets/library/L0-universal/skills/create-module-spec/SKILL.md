@@ -1,6 +1,6 @@
 ---
 name: create-module-spec
-description: 模块设计文档生成。基于 ARCH 文档（含模块间依赖矩阵）和 PRD，按批次驱动模块设计：批内无依赖模块并行派发 subagent、每 subagent 聚焦单模块产出六件套；支持单模块（向后兼容）与批量两种入参。触发方式：/create-module-spec。来源：SDD Phase 3 模块设计 + AINative detailed-designer 编排。
+description: 模块设计文档生成。基于 ARCH 文档（含模块间依赖矩阵）和 PRD，按批次驱动模块设计：批内无依赖模块并行派发 subagent、每 subagent 聚焦单模块产出六件套；支持单模块（向后兼容）与批量两种入参。触发方式：/create-module-spec。来源：SDD Phase 3 模块设计 + 本库原创分批编排（参考内部语料，公开不可核验；见 sources.lock.json#sources.ainative）。
 ---
 
 # 模块设计文档生成
@@ -70,7 +70,7 @@ description: 模块设计文档生成。基于 ARCH 文档（含模块间依赖�
 
 1. 从 ARCH 1.6 节提取：模块清单、模块间依赖矩阵、共享 DTO/枚举归属、错误码分段、事件归属
 2. 按依赖矩阵拓扑分层划分批次：同批内模块无相互依赖（可并行）；有依赖 → Provider 层先批、Consumer 层后批；单批 ≤5 模块
-3. **一次 AskUserQuestion 确认**模块清单、批次划分与 {NNN} 编号预分配（对齐 AINative detailed-designer Step2；单模块入参向后兼容跳过本步）
+3. **一次 AskUserQuestion 确认**模块清单、批次划分与 {NNN} 编号预分配（本库编排约定（参考内部语料，公开不可核验）；单模块入参向后兼容跳过本步）
 4. 跨模块依赖协议（Provider-first）：Provider 模块 SPEC-API 先产出冻结 → Consumer 模块引用冻结契约；生成期 Consumer 侧依赖接口先以占位自闭环，Provider 输出后替换
 5. 批内执行纪律：无依赖模块并行派发 subagent（每个 subagent 聚焦单模块六件套，独立上下文保深度）；单模块失败仅重跑该模块；tasks.md 限定骨架级（依赖+优先级），逐模块目录落盘
 

@@ -1,9 +1,11 @@
 ---
 name: platform-profile
-description: 当前运行环境（Qoder CN 桌面 App 0.1.x，product=qodercn）能力事实的唯一事实源。全库任何"平台能不能做 X"的判断都以本文件为准，其余 skill/agent/rule 只允许引用不允许复述。承载：只有 Coding/General 两种模式（无专家团、无 Quest，那是 IDE 端能力）、rules 只加载小写 .md 且 trigger 仅四值双向降级、无常驻字符上限、hooks 无目录自动发现、skill 按目录名解析且用户级遮蔽项目级、frontmatter 键白名单、AskUserQuestion 选择卡真实渲染契约、subagent 可并行但不可嵌套且不能向用户发卡、custom agent 的 tools 白名单不做别名归一、AGENTS.md 唯一指令文件名、加载时机不对称、小队/Squad 与 QODER_AGENT_TEAMS 的证据级别。触发方式：/platform-profile（怀疑某个平台能力不存在、或需要确认某条平台事实时读它）。
+description: Qoder 平台（CN 桌面 App / CLI / IDE / JetBrains）能力事实的唯一事实源，按形态给出能力矩阵与证据级别（复核日期 2026-12-29）。全库任何"平台能不能做 X"的判断都以本文件为准，其余 skill/agent/rule 只允许引用不允许复述。承载：形态×能力矩阵（rules / AGENTS.md 限额、hooks 事件集与阻断面、skill 解析键与来源、长任务载体、RepoWiki）、CN 桌面 App 源码取证细节、社区/插件/内置 skill 区分、复核协议。触发方式：/platform-profile。
 ---
 
-# 平台能力档案（新版 App 唯一事实源）
+# 平台能力档案（形态×能力矩阵 · 唯一事实源）
+
+**复核日期：2026-12-29**（复核基线与取证范围见 §0.1；平台升级后按 §十二 重跑探针并更新本日期）
 
 ## 为什么需要这个文件
 
@@ -14,11 +16,53 @@ description: 当前运行环境（Qoder CN 桌面 App 0.1.x，product=qodercn）
 
 ---
 
-## 一、运行模式与协作形态 [源码+实测]
+## 0. 形态 × 能力矩阵（2026-12-29 复核）
 
-- 本机 `~/.qoder-cn/.qoder-app-status.json` → `product: "qodercn"`，`version: "0.1.8"`。
+### 0.1 复核基线与取证范围
+
+- **CN 桌面 App**：0.1.6 / 0.1.8 / 0.2.1 运行时取证（源码+实测，2026-09-08 ~ 2026-10-14）。
+- **Qoder CN CLI**：本机实测 1.2.1（2026-12-21）；官方更新日志复核至 **CLI 1.2.7（2026-12-28）** [文档]。
+- **Qoder IDE / JetBrains 插件**：仅官方文档口径 [文档]，本库未实跑；相关结论一律标"未验证"。
+- **复核命令**：`node <skillRoot>/assets/kernel/capability-probe.mjs --project-root <root> [--compare <prev.json>]`（输出 `.qoder/capability-profile.json`）。
+
+### 0.2 形态 × 能力矩阵
+
+| 维度 | CN 桌面 App 0.1.x | CLI 1.2.x | IDE / JetBrains | 证据与日期 |
+|---|---|---|---|---|
+| 运行 / 协作形态 | Coding / General + 本地小队 Squad（产物级） | 默认模式 + Agent Teams Beta；`/goal` + `/loop` + 定时任务 + `--remote` 云模式 | IDE：Agent / Experts Mode（Lead+6 专家），Quest 窗口 2026-10-15 退役；JetBrains：基础 Agent 面 | [源码+实测] App；[文档] CLI/IDE |
+| rules 加载路径 | 从 cwd 向上递归扫到家目录（含子目录） | **仅从项目根 `.qoder/rules/` 加载，不向上发现**（1.1.106，2026-12-04） | 未验证 | [源码] App；[文档] CLI |
+| rules 扩展名 / trigger | 小写 `.md`；trigger 四枚举 `always_on/manual/glob/model_decision` | 支持 `.qoder/rules/**/*.md`（1.0.31 起）；trigger 支持模型自主决策/手动引入（1.0.35） | 未验证 | 跨形态统一用小写 `.md` + 四枚举 [源码/文档] |
+| rules 体积限额 | 无平台硬上限（>40k 字符仅 UI 报告，不截断） | **单文件 8KiB / 合计 16KiB，超限截断**（1.1.106） | 宣称 100k 字符激活上限（历史资料） | [源码] App；[文档] CLI；跨形态预算取最严 8/16KiB |
+| AGENTS.md 限额 | 未设硬上限 | **单文件 24KiB / 合计 32KiB，超限截断**（1.1.106） | 未验证 | [文档] CLI；跨形态取最严 24/32KiB |
+| hooks 事件集 | 27 个 [源码+实测] | 29 个 [文档] | IDE / JetBrains 约 12 个 [文档]，且 `InstructionsLoaded`/`asyncRewake` 可用性未证 | 演进：CLI 1.1.98 增 `PreModelSwitch`/`PostModelSwitch`；1.2.5 支持其拦截显式模型切换 |
+| hooks 阻断面 | `exit 2` 仅 7 个事件生效（PreToolUse / UserPromptSubmit / Stop / SubagentStop / PreCompact / ConfigChange / Elicitation）[源码+实测] | 文档口径相近但需按版本复核 | 未验证 | 门禁型 hook 只能挂在支持阻断的事件上 |
+| hooks 配置与能力 | 读 `.qoder/settings.json` 的 hooks；无 `.qoder/hooks/` 自动发现；`asyncRewake`、`hookSpecificOutput.additionalContext` [实测] | 支持用户 / 项目 / local 三处 settings 合并；文档口径支持 hooks 输出与插件 hooks | 未验证 | 换形态部署先确认阻断事件是否生效 |
+| skill 解析与来源 | 调用名 = 目录名；用户级 `~/.qoder-cn/skills` 遮蔽项目级 `.qoder/skills`；frontmatter 键白名单 [源码] | 子目录 skill 用 `/目录:名称`（1.1.114）；**`.agents/skills` 兼容来源默认开启**（1.1.11，2026-08-01；1.1.6/1.1.7 可配置开关）；`settings.skills.disabled`（1.1.30）/ 技能启停管理（1.1.99） | 文档称同名优先级与 App 不一致（自相矛盾），未实测 | [文档] CLI |
+| 常驻地 / 配置目录 | CN 桌面 App 用户级 `~/.qoder-cn`；项目级恒 `.qoder` | CN CLI 用户级 `~/.qoder-cn`；国际版 `~/.qoder`（`QODER_CONFIG_DIR` 可改） | JetBrains 跟随 CLI 配置 | [源码/文档] |
+| 长任务 / 迭代载体 | 无 Quest（IDE 端 Quest 2026-10-15 退役）；单会话内连续执行 | `/goal`（跨会话持久）+ `/loop` + 定时任务 + `--remote` | IDE：Agent / Experts Mode | [文档] |
+| RepoWiki / 知识 | `scope.include/exclude` 平台未实现（写了被忽略） | `qoder wiki` 本地多 Agent 生成、代码不上云（CLI 文档） | IDE 文档列有 `scope` 字段 | [源码+实测] App；[文档] CLI/IDE |
+| 内置 skill 清单 | 依版本变化（如 `qoder-context-knowledge-plan` 等） | 依版本变化（1.1.114 新增 `/dataviz` 等） | 依版本变化 | 装配前用 capability-probe / 会话技能列表核验 |
+
+### 0.3 社区 skill vs 官方插件 vs 内置（称谓纠正）
+
+- **`better-harness`**：**官方市场插件**（本机市场清单在列，v0.2.20 含 better-harness + init 两个 skill），需安装非预装。升级门禁引用它时按"已安装则跑、未安装提示安装"处理。
+- **`dispatching-parallel-agents`、`using-git-worktrees`、`finishing-a-development-branch`**：**superpowers 社区 skill（obra/superpowers 系）**，非 Qoder 内置；本库不依赖它们（并行派发用主会话 `Agent` 工具，分支流程由本库 `branch-workflow` 自带）。
+- **`architecture-visualization:*`**（c4model / system-modeler / legacy-system-visualizer / dependency-impact-analyzer / risk-quality-reviewer）：**插件 skill**，调用名必须写 `插件名:目录名` 限定名；本库三个架构类 skill 只编排不复制。
+- **内置 skill**：安装即在场的 Qoder 自带能力（如 `qoder-context-knowledge-plan`）；具体清单随版本变化，以运行时技能列表为准。
+
+### 0.4 限额与本库判据对接
+
+- `harness-verify` 的 `platform_limits` 判据：单条落盘 rule ≤ 8KiB、always_on 合计 ≤ 16KiB、根 `AGENTS.md` ≤ 24KiB（对齐 CLI 1.1.106 的最严限额；任一形态部署均成立）。
+- `always_on_budget` 仍守库内 8000 字常驻预算（比平台硬限更严，故意不放松）。
+- 桌面 App 无上限 ≠ 可以无限膨胀；跨形态默认按 CLI 限额写内容。
+
+---
+
+## 一、运行模式与协作形态（CN 桌面 App 0.1.x [源码+实测]）
+
+- 本机 `~/.qoder-cn/.qoder-app-status.json` → `product: "qodercn"`，`version: "0.1.8"`（复核基线；新版本按 §十二 重取）。
 - 可用模式只有 **Coding / General**。
-- 🔴 **没有「专家团」，也没有「Quest 模式」**。二者属于 Qoder **IDE**（文档命名空间 `docs.qoder.com/user-guide/*`），新版 App 的文档命名空间是 `docs.qoder.com/qoder/*`，两个命名空间不重叠。
+- 没有「专家团」、也没有「Quest 模式」：二者属旧版 Qoder **IDE**（文档命名空间 `docs.qoder.com/user-guide/*`）；IDE Quest 窗口已于 2026-10-15 退役，CLI 的长任务载体是 `/goal` + `/loop` + 定时任务 + `--remote`；CN 桌面 App 只有 Coding/General + 小队 Squad。
 - 官方继任者是**小队 / Squad**（设置 → 小队：Leader + N 个本地 agent 成员，`sdkSubagent` / `appOrchestrated` 两种编排），但见 §九 的证据级别——**本库不把它当可用能力来编排**。
 
 ### 并行专家的正确做法（替代「专家团」）
@@ -30,7 +74,7 @@ description: 当前运行环境（Qoder CN 桌面 App 0.1.x，product=qodercn）
 
 结论：**"派发子任务"与"向用户确认"这两类动作永远发生在主会话**。
 
-## 二、Rules 契约 [源码]
+## 二、Rules 契约（CN 桌面 App 0.1.x [源码]）
 
 真实运行时在 `resources/app.asar.unpacked/node_modules/@qoder-ai/qoder-cn-agent-sdk/dist/_worker/qoder-worker-runtime.obf.mjs`（日志前缀 `[MemoryDiscovery]`）。⚠️ Electron `app.asar` 里 grep 不到 `always_on`/`.qoder/rules` **不代表不支持**，只代表你读错了文件。
 
@@ -42,10 +86,10 @@ description: 当前运行环境（Qoder CN 桌面 App 0.1.x，product=qodercn）
   - `trigger` 合法但必需的键缺失 → **降级为 `manual` = 永不注入**（`glob` 没写 `glob:`/`paths:`；`model_decision` 没写非空 `description:`）。
 - `glob` 规则的键是 **`glob:` 或 `paths:`，不是 `globs:`**；值可以是字符串或缩进列表；**逗号分隔多模式同样可用**——🔬 2026-10-14 探针实测：`glob: **/*.qbeta, **/*.qgamma` 由 `.qgamma` 触发了 `InstructionsLoaded`（宿主在 `rules.stamp` 里记 `trigger=t-qgamma.qgamma`），说明逗号串被逐个拆开匹配、不是当成一个整串。按项目相对正斜杠路径用 gitignore 风格匹配（win32/darwin 大小写不敏感）；旧版 `alwaysApply: true|false` 等价于 always_on|manual。
 - 注入形态：与 `AGENTS.md` 共用同一条层次化记忆通道（不是互相竞争优先级）；frontmatter 被剥掉，正文包成 `--- Context from: <path> --- … --- End of Context from: <path> ---`；会话中途命中的规则以 `<system-reminder> Memory: <path>: …` 追加在工具结果后。
-- 🔴 **平台不设常驻规则字符上限**。所谓"100,000 字符激活上限"在本 App 的两个包里都 grep 不到；只有单文件 **>40,000 字符**的 `largeFiles` UI 报告（`MAX_MEMORY_CHARACTER_COUNT = 4e4`，单位是**字符**不是字节），且该报告只喂给 `emitMemoryChanged`，**不截断、不拒绝加载**。→ 上下文预算由我们自己负责，平台不会替你把关。
+- 🔴 **CN 桌面 App 不设常驻规则字符上限**（⚠️ 仅限本形态：CLI 1.1.106 起 rules 单文件 8KiB / 合计 16KiB、AGENTS.md 单文件 24KiB / 合计 32KiB，超限截断——跨形态限额见 §0.2）。所谓"100,000 字符激活上限"在本 App 的两个包里都 grep 不到；只有单文件 **>40,000 字符**的 `largeFiles` UI 报告（`MAX_MEMORY_CHARACTER_COUNT = 4e4`，单位是**字符**不是字节），且该报告只喂给 `emitMemoryChanged`，**不截断、不拒绝加载**。→ 上下文预算由我们自己负责，且跨形态必须按 §0.2 最严限额（8/16KiB）写规则。
 - **装载的机器证据**：`InstructionsLoaded` hook 每条指令文件触发一次，载荷键为 `file_path` / `memory_type`（`global→User`、`project→Project`、`plugin→Managed`、`local→Local`）/ `load_reason`（观测值：`session_start`、`nested_traversal`、`include`、`path_glob_match`），可选 `globs`、`trigger_file_path`。用"磁盘规则清单 − 已装载清单"的集合差即可判出 `.mdc`、键名写错这类失败。⚠️ 陷阱：该事件按 `hookFiredPaths` 去重，且**没注册该 hook 时整个跳过** → "印章文件不存在"≠"规则没装载"，先验 hook 存活。
 
-## 三、Hooks 契约 [源码+实测]
+## 三、Hooks 契约（CN 桌面 App 0.1.x [源码+实测]）
 
 - **没有 `.qoder/hooks/` 自动发现**，必须在 `.qoder/settings.json` 的 `hooks` 下显式注册（项目级 settings.json 实测可用）。
 - 事件全集 **27** 个（`PreToolUse`/`PostToolUse`/`PostToolUseFailure`/`SubagentStart`/`SubagentStop`/`SessionStart`/`SessionEnd`/`Setup`/`PreCompact`/`PostCompact`/`Stop`/`StopFailure`/`UserPromptSubmit`/`Notification`/`ConfigChange`/`TeammateIdle`/`InstructionsLoaded`/`CwdChanged`/`FileChanged`/`WorktreeCreate`/`WorktreeRemove`/`Elicitation`/`ElicitationResult`/`TaskCreated`/`TaskCompleted`/`PermissionRequest`/`PermissionDenied`）；handler 类型 `command`/`http`/`prompt`/`agent`。
@@ -58,11 +102,12 @@ description: 当前运行环境（Qoder CN 桌面 App 0.1.x，product=qodercn）
 - **退出码契约（成文）**：`0` 放行，stdout 可回 JSON 细控 `continue`/`stopReason`/`suppressOutput`/`systemMessage`/`decision`/`reason`/`hookSpecificOutput`；`2` 阻断且 stderr 回给模型（**仅支持阻断的事件生效**，见上条 7 事件集合差）；**其它非零码 = 记录但不打断主流程**。→ 推论：hook 自身异常必须显式 `exit 0`，否则故障会变成"门禁静默失效"或"门禁把用户怼死"，两头都错。
 - **官方文档没有、但实测可用**（勿按文档去"修正"）：`asyncRewake: true` + `rewakeMessage`（Stop 失败后唤醒会话）、以及 stdout 里的 `hookSpecificOutput.additionalContext` 注入。二者都是本库在用的能力，证据级别 [实测]，属文档缺口而非未定义行为。
 
-## 四、Skills 契约 [源码+实测]
+## 四、Skills 契约（CN 桌面 App 0.1.x [源码+实测]）
 
 - **调用名 = 目录名，不是 frontmatter `name`**。`Skill("<目录名>")`；按 `name` 调会 `Skill "..." not found`。目录名必须写成 `/xxx` 命令引用的形式。
 - **插件带来的 skill 不在此列：调用名 = `插件名:目录名`**（如 `architecture-visualization:c4model`），写裸目录名不解析。[实测：本会话技能注册表里插件 skill 一律以限定名登记] 本库三个架构 skill（`create-architecture`/`architecture-governance`/`migrate-legacy`）引用内置架构能力时**一律写限定名**，理由与分工见各自正文的「与内置架构能力的分工（编排层）」。
 - 位置：`~/.qoder-cn/skills/` 与 `.qoder/skills/`；🔴 **用户级遮蔽项目级**（与直觉相反）。遮蔽时会有告警，但两处的东西不会合并。
+- 兼容来源（CLI 1.1.11 起默认开启）：`.agents/skills/` 也可被 CLI 扫描（1.1.6/1.1.7 起有配置开关）；桌面 App 未验证该来源 → 跨形态组件（如 archify）允许落 `.agents/skills/` 并由 `.qoder/skills/` 兜底。
 - frontmatter **只有 `name` + `description` 是必需**。键白名单（超出即被**静默忽略**，不报错）：`name`、`description`、`argument-hint`/`argumentHint`、`model`、`context`、`allowed-tools`/`allowedTools`、`arguments`、`when-to-use`/`when_to_use`/`whenToUse`、`effort`、`disable-model-invocation`/`disableModelInvocation`、`user-invocable`/`userInvocable`、`agent`。→ **`trigger` 与 `tools` 不在其中**，写了等于没写。
 - `user-invocable` 与 `disable-model-invocation` 的确切门限语义：**已源码取证（Task 5.1，2026-09-08，见下条）**。
 - 🔴 **两个开关不等价，别混用**（证据：运行时 `_worker/qoder-worker-runtime.obf.mjs` 的消费点，非文档转述）：
@@ -124,9 +169,16 @@ description: 当前运行环境（Qoder CN 桌面 App 0.1.x，product=qodercn）
 - 系统 `core.autocrlf=true` 会把 LF 脚本检出成 CRLF → `.gitattributes` 的 `* -text` 是承重的，别删。
 - `.ps1` 的 UTF-8 **BOM 是承重的**（PowerShell 5.1 靠它读中文字面量）。
 - Windows 上 `python3` 是微软商店别名：`command -v` 能过、实跑退出码 49/9009 且零输出。
-- **macOS / Linux 侧本库未做实测**：涉及跨平台的结论一律标注"未验证"，不许用"Node 跨平台所以应该没问题"替代实测。
+- **跨平台实测状态**：Windows 侧历史实测最全；Linux 已跑通回归套件（Node 22，详见各版本台账）；macOS / Windows CI 矩阵待在 GitHub Actions 远程实跑前，相关结论一律标注"未验证"，不许用"Node 跨平台所以应该没问题"替代实测。
 - **文件执行位（`chmod +x` / mode 对账）在本库不适用** [实测]：Windows 文件系统没有 `+x` 语义，且本库所有脚本一律经 `node <file>` 调用（`harness.mjs` / `harness-verify.mjs` / `build-panel.mjs` / `phase-a-init.mjs` / `contract-drift.mjs`），没有一个文件靠 mode 被直接执行。因此方案 M/N 项里的"chmod/mode 对账"就此结案——**不是漏做，是这条平台上不存在该问题**；若将来落到非 Windows 且改为直接执行，需要重新立项。
 - **长路径只软提示、不判 FAIL（处置决定，非遗漏）** [实测]：`phase-a-init` 有 `path-length ≤200` 的 `report('path-length', …)` 软提示。不升 FAIL 的理由是实测口径下的假阳性代价：Windows 260 字符上限并非一律生效（视 manifest/组策略而定），而 `node` 走的是自己的路径处理，深路径项目往往**完全能跑**——把它判死会让一个本可工作的项目在初始化第一步就被拒。真出问题的处置：把项目根放浅，或用 `subst` 映射成盘符根，再重跑阶段 A。⚠️ 未做 `\\?\` 前缀改造并**未验证**它能解决本库的实际路径深度分布，故不写成方案。
+
+## 十二、平台事实复核协议（升级平台后执行）
+
+1. 跑探针：`node <skillRoot>/assets/kernel/capability-probe.mjs --project-root <root> --out .qoder/capability-profile.next.json`，有旧剖面时加 `--compare <旧文件>` 看漂移。
+2. 对照 §0.2 矩阵逐行复核有变化的维度（版本、限额、事件集、skill 解析键），把新证据写进本文件并更新 **复核日期** 与各格日期。
+3. 跑 `harness-verify`：`platform_profile_fresh`（复核日期 ≤180 天）与 `platform_limits`（rules/AGENTS.md 限额）必须 PASS。
+4. 跨形态未实测的结论保持"未验证"标注，不把文档口径写成实测事实。
 
 ## 引用方式
 

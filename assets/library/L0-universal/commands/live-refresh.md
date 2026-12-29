@@ -59,6 +59,12 @@ description: 手动触发 3 步同步，兜底刷新 PROJECT-LIVE.md（提示词
 - **`maturity.mrd` 的赋值规则（v9.8.0 补）**：此前该键全库没有任何规则写它（只有 `maturity_vs_disk` 反向校验它），AI 只能即兴。现定为：`docs/prd/` 下出现 `MRD*` 即 `true`，由 `hook auto-finalize` 按磁盘事实定点回写；文件被移走则由 `maturity_vs_disk` 判红并要求改回 false。⚠️ 环节 1 的**完成**判据仍是下表 `maturity.prd=true`，本条不新增第二事实源。
 
 ## 同步 3 步
+
+> **内核确定性执行器（v9.13.0，IP-2/提案 6）**：机械事务优先调内核，AI 不再手写机械位。
+> `node <SKILL库>/assets/kernel/kernel.mjs sync --project-root <root> --profile --archify`
+> 一站式确定性再生：① 产物图投影视图（.qoder/views/progress.md）② profile 机械位（maturity 从磁盘事实推导 + sync.lastSyncAt/Source，保留语义字段）③ archify 架构图（docs/architecture.html，archify 缺席优雅跳过）。
+> 分工：内核管机械位（确定性、可回归）；AI 只管语义段（AGENTS.md 语义、手册参数绑定的语义判断、incidents 提案）。产物图（graph-compile）是单一事实源，视图皆其投影。架构可视化由 archify 维护（architecture_visual_valid 判据验自包含）。
+
 ### 步骤 1：更新 AGENTS.md + harness-profile.json + PROJECT-LIVE.md + PROJECT-LIVE.html
 
 > **v9.3.0 S5（渲染范围）+ v9.4.0 S5-S6（代做归属）**：先读 `.qoder/logs/sync-scope.json`。`scriptedFirstSync` 内的项已由 `phase-a-init` 代做，**不得重做**；`scriptedFirstSyncSkipped` 内的项是脚本主动放弃的（多因该节已非初态），**必须由 AI 补做并在报告点名**；`skipRender` 命中的分区不重渲，只写一行「无可绑定内容（依据：reason）」；`notDerivable` 项保持待检测；`aiDecided` 项按对话事实自行判断。三步流程本身一条不删。
@@ -128,7 +134,7 @@ description: 手动触发 3 步同步，兜底刷新 PROJECT-LIVE.md（提示词
 - 发现同物多名（如"积分"与"星币"混用）→ 提请用户裁定统一名，同步修订相关文档；代码命名以词汇本英文标识为准（/harness-analyze 术语维度以词汇本为基准源）
 
 
-**规则生命周期的归属**（仅记录，不自动执行）：本框架不再统计规则引用频次，也不产出晋升/降级候选（v9.0.0 起无此数据源）；周期性的 harness 好坏审计与处置建议由 Qoder 内置 `/better-harness` 承担（版本升级后必须跑一次，见 `references/upgrade-protocol.md`）
+**规则生命周期的归属**（仅记录，不自动执行）：本框架不再统计规则引用频次，也不产出晋升/降级候选（v9.0.0 起无此数据源）；周期性的 harness 好坏审计与处置建议由官方市场插件 `/better-harness` 承担（需安装非预装；版本升级后已安装时必须跑一次，未安装则先提示安装，见 `references/upgrade-protocol.md`）
 
 `sync.syncCount` 与 `sync.lastVerify` 由 **stop-verify hook**（Stop 事件运行 harness-verify 后）回写权威值，AI 不手写 syncCount（v8.3.0 起 hook 为文本级定点回写，不再重排 profile 全文格式）
 

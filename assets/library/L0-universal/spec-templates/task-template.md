@@ -1,3 +1,13 @@
+---
+id: ""              # 如 tasks-{模块}
+kind: tasks
+status: draft
+version: 0.1.0
+owner: ""
+requires: []        # 上游 SPEC id
+covers: []          # 覆盖的 FR-###（追溯必填）
+source: ""
+---
 # 任务清单 - [功能/模块名称]
 
 > **文档编号**: TASK-[项目编号]-[序号]

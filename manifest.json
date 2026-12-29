@@ -1,10 +1,23 @@
 {
   "name": "better-coding",
-  "version": "9.12.0",
+  "version": "9.14.0",
   "runtime": {
     "nodeMinMajor": 18,
     "_evidence": "v9.4.0 S2 静态扫描所得：全库 6 个脚本仅用到 node: 说明符 / .mjs ESM / 可选链 / readdirSync(withFileTypes)；fs.cpSync、structuredClone、AbortSignal.timeout、globSync、Object.groupBy、toSorted 命中数均为 0 → 真实语法下限在 16 档，取 18 留安全垫且不逼用户升级。⚠️ 未在低版本 Node 实跑（见实施 spec 附录 A 第 6 步）；跑出结果前，禁止为使某台机器通过而调整本值。",
     "probeContract": "门槛判定以退出码为准，禁止单用 command -v（本平台实测：command -v python3 命中微软商店应用执行别名，-v 通过而实跑退出码 49、零输出）。失败走 PHASE-A-COPY-FAIL:runtime-missing / :runtime-too-old —— 只扩原因枚举，不新增第四条主令牌（三条主令牌写在 SKILL.md / phase-a-checklist.md 与本节三处，v9.6.1 起按同一口径表述）；另有一个不进枚举的前置串 PHASE-A-NO-EXECUTOR，其报告侧人话说法见 phase-a-checklist#A.5-④。⚠️ 本值不做装机注入验证：脚本用 process.execPath 自证解释器，剥掉子进程 PATH 也照样过关，runtime-missing 只能由宿主侧探活判定。"
+  },
+  "dependencies": {
+    "_comment": "IP-6 外部依赖台账（增量簿记，不进 componentCounts/costBudget 计数面）。archify 为标配可视化层，由用户/项目按 installCmd 经 skills CLI 安装（阶段 A 离线不联网、不代装）；版本钉值，capability-probe 与 /check-project 探测在场并报告缺失。",
+    "archify": {
+      "version": "3.5.0",
+      "license": "Apache-2.0",
+      "required": true,
+      "install": "skills-cli",
+      "installCmd": "npx -y skills@latest add https://archify.si --skill archify --skill archify-pr --agent qoder --copy --yes",
+      "installLocationNote": "skills CLI 实测装到 .agents/skills/archify（universal）；Qoder CLI 1.1.11 起 .agents/skills 兼容来源默认开启（changelog 2026-08-01）；CN 桌面 App 未装机确认，必要时手动落 .qoder/skills/archify（kernel/probe 双路径常量均覆盖）。v9.14.0：3.4.0→3.5.0 已回归 F19/F20/F31/F35/F37/F38/F39。",
+      "bridge": "assets/kernel/archify-bridge.mjs",
+      "role": "可视化渲染端（取代自建 Mermaid+ELK 面板）；内核喂 Typed JSON IR，archify 原子校验+交付+哈希回执"
+    }
   },
   "gitGovernance": {
     "_comment": "v9.5.0 新增。git 相关的一切阈值、取值域与承重资产清单只在本节，项目侧文档（AGENTS.md / 手册 / 注册表）一律引用不复述。",
@@ -42,17 +55,18 @@
     "projectCurrentState": "项目内 .qoder/harness-profile.json（maturity / assembled / sync / incidents / git 的唯一权威源；git 的取值域与决策契约见 manifest#gitGovernance）；阶段 A 会话报告的形状（六槽/取数/结论行真值表/18 种失败人话表/呈现规范）只在 references/phase-a-checklist.md#A.5，禁用 token 清单在 A.5-⑤，机器口径明细落 .qoder/logs/init-report.md（AI 写，脚本不产出，不参与任何计数扫描）",
     "historyLedger": "migration-map.json#migrations 是历史留痕，只回答「为什么变成这样」，不回答「现在是什么」"
   },
-  "buildDate": "2026-10-14",
+  "buildDate": "2026-12-29",
   "sourceLibrary": "Harness组件库 v2.2.0（单文件指导中心版）",
   "description": "Qoder Coding Harness 组件库与装配器：L0 通用 / L1 技术栈 / L2 项目三层，阶段 A 落盘骨架，之后由 always-on 规则持续同步。",
   "targetTool": "qoder",
   "globalSources": {
-    "superpowers": "obra/superpowers (257K stars) — TDD铁律、verification-before-completion、systematic-debugging、writing-plans",
-    "mattpocock": "mattpocock/skills (156K stars) — grill-me追问、tdd垂直切片、diagnose、架构治理",
-    "addyosmani": "addyosmani/agent-skills (77K stars) — 五维审查、安全加固、性能优化、代码简化",
-    "bmad": "BMAD-METHOD (48K stars) — 多角色敏捷、Party Mode",
-    "karpathy": "andrej-karpathy-skills (149K stars) — 极简约束、code is best documentation（落地规则：incremental-documentation）",
-    "specKit": "github/spec-kit — Spec是第一公民、契约先行"
+    "_note": "来源名与归属为编录信息；commit/复核日期唯一权威源为 sources.lock.json。",
+    "superpowers": "obra/superpowers — TDD铁律、verification-before-completion、systematic-debugging、writing-plans",
+    "mattpocock": "mattpocock/skills — grilling/grill-with-docs、handoff、code-review、improve-codebase-architecture",
+    "addyosmani": "addyosmani/agent-skills — code-simplification、performance-optimization、security-and-hardening、code-review-and-quality",
+    "bmad": "bmad-code-org/BMAD-METHOD — retrospective、Party Mode",
+    "karpathy": "multica-ai/andrej-karpathy-skills — 极简约束、code is best documentation",
+    "specKit": "github/spec-kit — Spec是第一公民、契约先行、/speckit.analyze"
   },
   "instructions": {
     "/better-coding": "安装与初始化入口（唯一 SKILL 级斜杠指令）：触发执行阶段 A（零信息依赖）；裸调用/意图不明时按 .qoder/harness-profile.json 存在性自动判定：不存在→引导初始化，存在→输出当前状态与项目命令清单；绝不报错",
@@ -163,7 +177,8 @@
         "sync-detector",
         "stop-verify",
         "ask-card-guard",
-        "auto-finalize"
+        "auto-finalize",
+        "constitution-guard"
       ],
       "specTemplates": [
         "MRD-template",
@@ -352,9 +367,9 @@
     ]
   },
   "costBudget": {
-    "perProjectAssemblyFiles": 125,
+    "perProjectAssemblyFiles": 130,
     "repoFilesInformational": true,
-    "note": "成本口径 = 每项目装配落盘文件数（用户裁定 D8，2026-09-09）。🔴 v9.12.0 全局 review 校正两处陈旧值：① 旧文「实测 124」已过期——现值 125（宪法模板 −1、ui-ux-pro-max 三个许可合规件 +3），**实测已等于阈值上限、余量 0**，再往阶段 A 复制清单里加任何一个文件都会撞破本口径；② 旧文「其中 46 个是吸收上游 ui-ux-pro-max 的数据表」也已过期——该 skill 目录现为 49 个文件（48 条 absorbedFiles + 根下本地台账 1 个）。仓库分发集文件数仍降为参考值——拿它当预算会把参考信息误当成本。阈值单一来源在此，checks/36 不写字面量。"
+    "note": "成本口径 = 每项目装配落盘文件数（用户裁定 D8，2026-09-09；v9.14.0 人审调整）。v9.13.1 基线 125/125 余量 0；v9.14.0 将 ui-ux-pro-max 对齐上游 main@336a501baf，新增 data/stacks/pyside6-qss.csv 与 scripts/preview.py，该 skill 目录 49→51 文件（absorbedFiles 48→50：46 上游逐字 + 2 本地派生 + 1 本地改编 + 1 本地撰写；根下本地台账另计 1），每项目装配落盘实测 copied 125→127。阈值调整为 130 = 127 实测 + 3 文件维护余量，避免再次 0 余量顶格导致每次内容同步都被迫改宪法预算。阈值唯一来源此处；实测值以 phase-a-init 输出为准。"
   },
   "retiredComponents": {
     "_note": "已退役、但阶段 A 的 >= 对账谓词看不见的组件名单。harness-verify 的 retired_component_residue 按本名单判陈旧残留（唯一事实源，不在校验器源码里另抄一份）。升级动作见 migration-map 的 _of 9.1.0 条目。v9.12.0 回填：原名单只收 hc-tdd-cycle 一项，等于把'>= 谓词看不见陈旧残留'这个结构性盲区只补了一格——现按 migration-map 各条退役记录把 skills/agents/commands 三类逐条补齐（🔴 名单里每个名字都已实测在本库 assets/library 下不存在，只可能残留在存量项目的 .qoder/ 里）。rules 维度仍为空：本库退役史里没有删过规则文件，有则登记。",
@@ -391,7 +406,7 @@
     "L0_skills": 26,
     "L0_agents": 3,
     "L0_commands": 6,
-    "L0_hooks": 11,
+    "L0_hooks": 12,
     "L0_specTemplates": 10,
     "scripts": 5,
     "contract_drift_scripts": 1,
@@ -403,9 +418,9 @@
     "L2_skills": 3,
     "L2_agents": 7
   },
-  "componentCountsNote": "componentCounts 与 migration-map.finalCounts 均为 SKILL 库 L0 口径（rules=16 / hooks=11；v9.8.0 顺带修掉此处沿用的 rules=15 旧值）；harness-verify 的 rules 期望值 = L0_rules(16) + L0_rules_self_maintained(1) = 17（自维护那条在 assets/templates/rules/，不在 L0 库计数内），口径差 1 属预期而非漏改；v9.8.0 顺带修掉此处沿用的 rules=15 旧值；⚠️ v9.12.0 校正 + 🔴 v9.12.0 全局 review 自我纠正：本注旧版写「15 + 1 = 16」是 v9.7.0 抬维时的漏改，但我当时把它定性成「唯一漏改的一处」——**这个「唯一」是假命题**：同轮 review 实测另有三处同样陈旧（README §三 组件规模行的括注、README 装配分层一览表的 rules 15 / hooks 10 / spec 模板 11、references/phase-b-protocol.md 阶段 B 期望表的 rules 16）。已全部改为 16/17/10/11 的正值。教训与本库病同源：一处账错不可怕，可怕的是**修账时顺手宣布「只有这一处」**——那是把没扫过写成扫过了。commands 为精确相等校验（期望值 = components.L0.commands 名单长度，本注不钉死数字，钉了必然过期）；hooks 口径为 **hook 注册子命令数**（=11，数 settings.json 里的 `harness.mjs hook <子命令>`），自 v9.0.0 起库内不再有 hook 脚本文件（13 个 `.ps1`/`.sh` 孪生已删，全部 hook 只有一个可执行入口 `harness.mjs`），故 hooks 与落盘文件数彻底解耦；skills 计数与 phase-a-init 对账均**排除 SKILL 自身目录 .qoder/skills/better-coding**（只计含 SKILL.md 且非 better-coding 的目录）；自 v9.0.0 起**脚本层进台账**：`scripts` = `assets/templates/scripts/` 下 `.mjs` 文件数（实测 5：harness / hook-ask-card / phase-a-init / harness-verify / build-panel），三平台同一语言、整批复制到项目 `.qoder/scripts/`，harness-verify V1 除断言数量外还把项目内残留的 `scripts/*.ps1|*.sh` 判为「残留已删资产」（FAIL）；Task 6.1 契约漂移门禁另立两维：`contract_drift_scripts` = `assets/templates/contract-governance/` 下 `.mjs` 数、`contract_deps_templates` = 同目录 `.yaml` 数，磁盘真值由 `tools/checks/31-contract-drift.mjs` 对账、项目侧在场由 harness-verify V22 判；**不并入 `scripts`** 不是因为落盘位置不同（检测器照样进项目 `.qoder/scripts/`），而是因为 `scripts` 的定义域就是 `assets/templates/scripts/` 这个目录本身，把别处的文件计进去会让「计数 = 磁盘真值」这条不变式失效；Task 6.2 编号工作流再立两维：`numbered_workflows` = `assets/templates/numbered-workflows/workflows/` 下 `NN-slug` 目录数（磁盘真值 7，与语料 scaffold-agent 的七步同数）、`numbered_workflow_plans` = 同资产 `plans/` 下 `.json` 数（5 栈 + 原型 = 6），两维由 `tools/checks/34-numbered-workflows.mjs` 对磁盘与协议文档三方对账；**同样不并入 `scripts` 或 `skills`**，且这次连落盘位置都没有——引擎与工作流随 better-coding skill 目录分发、阶段 A 一个字节都不复制（无用户定制面的库托管代码不该多一份装配账），所以 `phase-a-init` 的复制计划与 `harness-verify` 的期望值里都不该出现它，出现即两侧不一致由 34 号断言判红",
+  "componentCountsNote": "componentCounts 与 migration-map.finalCounts 均为 SKILL 库 L0 口径（rules=16 / hooks=12；v9.13.1 补记 constitution-guard：hooks 11→12，见 migration-map 第 88 条；v9.8.0 顺带修掉此处沿用的 rules=15 旧值）；harness-verify 的 rules 期望值 = L0_rules(16) + L0_rules_self_maintained(1) = 17（自维护那条在 assets/templates/rules/，不在 L0 库计数内），口径差 1 属预期而非漏改；v9.8.0 顺带修掉此处沿用的 rules=15 旧值；⚠️ v9.12.0 校正 + 🔴 v9.12.0 全局 review 自我纠正：本注旧版写「15 + 1 = 16」是 v9.7.0 抬维时的漏改，但我当时把它定性成「唯一漏改的一处」——**这个「唯一」是假命题**：同轮 review 实测另有三处同样陈旧（README §三 组件规模行的括注、README 装配分层一览表的 rules 15 / hooks 10 / spec 模板 11、references/phase-b-protocol.md 阶段 B 期望表的 rules 16）。已全部改为 16/17/10/11 的正值。教训与本库病同源：一处账错不可怕，可怕的是**修账时顺手宣布「只有这一处」**——那是把没扫过写成扫过了。commands 为精确相等校验（期望值 = components.L0.commands 名单长度，本注不钉死数字，钉了必然过期）；hooks 口径为 **hook 注册子命令数**（=12，数 settings.json 里的 `harness.mjs hook <子命令>`），自 v9.0.0 起库内不再有 hook 脚本文件（13 个 `.ps1`/`.sh` 孪生已删，全部 hook 只有一个可执行入口 `harness.mjs`），故 hooks 与落盘文件数彻底解耦；skills 计数与 phase-a-init 对账均**排除 SKILL 自身目录 .qoder/skills/better-coding**（只计含 SKILL.md 且非 better-coding 的目录）；自 v9.0.0 起**脚本层进台账**：`scripts` = `assets/templates/scripts/` 下 `.mjs` 文件数（实测 5：harness / hook-ask-card / phase-a-init / harness-verify / build-panel），三平台同一语言、整批复制到项目 `.qoder/scripts/`，harness-verify V1 除断言数量外还把项目内残留的 `scripts/*.ps1|*.sh` 判为「残留已删资产」（FAIL）；Task 6.1 契约漂移门禁另立两维：`contract_drift_scripts` = `assets/templates/contract-governance/` 下 `.mjs` 数、`contract_deps_templates` = 同目录 `.yaml` 数，磁盘真值由 `tools/checks/31-contract-drift.mjs` 对账、项目侧在场由 harness-verify V22 判；**不并入 `scripts`** 不是因为落盘位置不同（检测器照样进项目 `.qoder/scripts/`），而是因为 `scripts` 的定义域就是 `assets/templates/scripts/` 这个目录本身，把别处的文件计进去会让「计数 = 磁盘真值」这条不变式失效；Task 6.2 编号工作流再立两维：`numbered_workflows` = `assets/templates/numbered-workflows/workflows/` 下 `NN-slug` 目录数（磁盘真值 7，与语料 scaffold-agent 的七步同数）、`numbered_workflow_plans` = 同资产 `plans/` 下 `.json` 数（5 栈 + 原型 = 6），两维由 `tools/checks/34-numbered-workflows.mjs` 对磁盘与协议文档三方对账；**同样不并入 `scripts` 或 `skills`**，且这次连落盘位置都没有——引擎与工作流随 better-coding skill 目录分发、阶段 A 一个字节都不复制（无用户定制面的库托管代码不该多一份装配账），所以 `phase-a-init` 的复制计划与 `harness-verify` 的期望值里都不该出现它，出现即两侧不一致由 34 号断言判红",
   "contractGovernance": {
-    "detector": "assets/templates/contract-governance/contract-drift.mjs → 落盘 .qoder/scripts/contract-drift.mjs（Node 单语言、零依赖；端口自 AINative apex-sdd contract-governance/scripts/drift-detection.py，语义差异逐条标注在文件头 D1-D8）",
+    "detector": "assets/templates/contract-governance/contract-drift.mjs → 落盘 .qoder/scripts/contract-drift.mjs（Node 单语言、零依赖；端口自内部语料 AINative apex-sdd（公开不可核验；见 sources.lock.json#sources.ainative）contract-governance/scripts/drift-detection.py，语义差异逐条标注在文件头 D1-D8）",
     "depsTemplate": "assets/templates/contract-governance/deps-template.yaml → 落盘 docs/harness-templates/deps-template.yaml（模块据此登记 provides/consumes，版本一律 semver）",
     "comparison": "取 Provider 契约文件的 info.version 作 actual、Consumer 的 pinned_version 作 pinned，按 semver 比对：major 不同 = breaking_drift；major 相同而 minor/patch 不等（含回退）= minor_drift；三元组全等 = aligned；contract_file 或 pinned_version 为 null → skipped，契约读不到 → error（v9.0.0 仿真实测后修正：error **不再**降级为 minor，而是让退出码为 2——读不懂不等于对齐）",
     "exitCodes": "0 = 无破坏性漂移；1 = 存在 breaking_drift（阻断构建，这是本门禁的全部意义）；2 = 用法错误/project-root 不存在，**或契约读不懂（status=error：门禁其实什么都没验成，不能算通过）**",
@@ -419,7 +434,7 @@
     "libraryGate": "【构建期工装，不随本库交付】tools/checks/31-contract-drift.mjs（实跑 tools/fixtures/contract-drift/ 的四份夹具、三种退出码各验一次：breaking→1、aligned→0、flowseq（契约含流式序列，必须读得懂）→0、unreadable（契约读不懂）→2）"
   },
   "numberedWorkflow": {
-    "source": "AINative 研发实战 `.qoder案例2/agents/scaffold-agent/`（vars.ps1 + workflows/NN-name/{workflow.md,script.ps1} 共 7 步 + 宿主 agent 的四段式协议）。移植的是机制不是内容：语料的 Java/React 栈知识落到 `plans/*.json`，工作流正文跨栈通用。",
+    "source": "内部语料 AINative 研发实战（公开不可核验；见 sources.lock.json#sources.ainative）`.qoder案例2/agents/scaffold-agent/`（vars.ps1 + workflows/NN-name/{workflow.md,script.ps1} 共 7 步 + 宿主 agent 的四段式协议）。移植的是机制不是内容：语料的 Java/React 栈知识落到 `plans/*.json`，工作流正文跨栈通用。",
     "engine": "assets/templates/numbered-workflows/numbered-workflow.mjs（Node，子命令 list/compose/run；对 vars 模板、栈计划、工作流正文统一做 __TOKEN__ 替换，落盘前再全文扫一遍残留，残留或未知 token 即退出码 2）",
     "varsTable": "assets/templates/numbered-workflows/vars.mjs（九个占位符 + 推导规则；语料的 Maven 坐标与明文数据库凭证两项不移植，理由见文件头 D2/D3）",
     "protocol": "assets/templates/numbered-workflows/README.md（四段式、失败即问、写侧守卫、同代头格式、端口偏离 D1-D6 的唯一说明源）",
@@ -435,8 +450,15 @@
   "absorbedFrom": {
     "ui-ux-pro-max": {
       "upstream": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "upstreamVersion": "2.13.0",
+      "upstreamVersion": "2.15.0",
       "absorbedAt": "2026-09-08",
+      "upstreamReview": {
+        "branch": "main",
+        "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+        "baseTag": "v2.15.0",
+        "reviewedAt": "2026-12-29",
+        "result": "对齐上游 main@336a501baf（2026-12-27）：20 差异文件 + 2 新增文件；数据统计与台账同步；详见 data-provenance.json"
+      },
       "absorbedFiles": [
         "LICENSE",
         "NOTICE",
@@ -464,6 +486,7 @@
         "data/stacks/nextjs.csv",
         "data/stacks/nuxt-ui.csv",
         "data/stacks/nuxtjs.csv",
+        "data/stacks/pyside6-qss.csv",
         "data/stacks/react-native.csv",
         "data/stacks/react.csv",
         "data/stacks/shadcn.csv",
@@ -483,6 +506,7 @@
         "references/quick-reference.md",
         "scripts/core.py",
         "scripts/design_system.py",
+        "scripts/preview.py",
         "scripts/reasoning_contract.py",
         "scripts/search.py",
         "scripts/validate_data.py"
@@ -511,8 +535,12 @@
         ".github/",
         "仓库根非 skill 载荷（.claude-plugin/、.releaserc.json、README*.md、CLAUDE.md、CONTRIBUTING.md、CODE_OF_CONDUCT.md、SECURITY.md、skill.json）"
       ],
-      "localMods": "裁 tests / 字体表裁剪为 top-60",
-      "excludedReasonsSee": "assets/library/L0-universal/skills/ui-ux-pro-max/data-provenance.json"
+      "localMods": "裁 tests / 字体表裁剪为 top-60 / SKILL.md 本地改编；v9.14.0 对齐 main@336a501（+pyside6-qss.csv、preview.py）",
+      "excludedReasonsSee": "assets/library/L0-universal/skills/ui-ux-pro-max/data-provenance.json",
+      "upstreamCommit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+      "upstreamBranch": "main",
+      "upstreamReviewedAt": "2026-12-29",
+      "updatedAt": "2026-12-29"
     }
   },
   "largeAssetGuidance": "大资产与版本管理建议（v8.3.0 成文，v9.12.0 按实测校正）：面板成品 docs/PROJECT-LIVE.html 实测约 2.96MB（旧版写「8-10MB」，偏 3 倍）；库侧引擎随库分发的是 **brotli 压缩件 assets/templates/docs/PROJECT-LIVE.bundle.js.br（545,624B）**，明文 2,916,204B 自 v9.0.0 起不再随库分发、首次拼接时按需膨胀进用户级缓存并按 SHA256 校验复用（旧版点名的 PROJECT-LIVE.bundle.js 这个文件在库里根本不存在，且体积写成了 8.46MB，偏 16 倍）。两者都建议纳入 .gitattributes 处理——面板已按二进制对待（-diff binary linguist-generated），重建不再产生 3MB 级文本 diff，Git LFS 并非必需。一个工作区若同时存在编辑源库副本与 .qoder/skills/better-coding 安装副本，会有一份库内容重复；体积与哈希的实测口径以 README §七「大资产事实」为准，本注不复制精确数字。",

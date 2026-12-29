@@ -1,0 +1,15 @@
+metadata:
+  module_name: "shop"
+  module_path: "web/shop"
+  role: "consumer"
+  created_date: "2026-12-21"
+provides: []
+consumes:
+  - provider: "user"
+    contract_file: "docs/spec/001-user/SPEC-API.yaml"
+    pinned_version: "1.0.0"
+    dependency_type: "rest_api"
+    operations:
+      - "getUser"
+    optional: false
+    mock_strategy: "mock until integration"

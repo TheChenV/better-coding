@@ -1,5 +1,5 @@
 ---
-description: React性能规范 - 详见正文
+description: React性能规范 - 路由级代码分割、图片 WebP/AVIF+尺寸+lazy、长列表虚拟滚动、Core Web Vitals 目标（LCP<2.5s/FID<100ms/CLS<0.1）、首屏 JS ≤200KB gzip
 trigger: glob
 glob: **/*.tsx, **/*.jsx
 ---

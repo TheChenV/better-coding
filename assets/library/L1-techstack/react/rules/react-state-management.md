@@ -1,5 +1,5 @@
 ---
-description: React状态管理规范 - 详见正文
+description: React状态管理规范 - 局部 state 优先、服务端数据用 React Query/SWR、全局状态用 Zustand/Redux Toolkit、表单用 React Hook Form、禁止 >3 层 prop drilling
 trigger: glob
 glob: **/*.tsx, **/*.jsx
 ---

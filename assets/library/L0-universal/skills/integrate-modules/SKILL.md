@@ -1,6 +1,6 @@
 ---
 name: integrate-modules
-description: 模块联调编排。SDD 环节 6 专属执行引擎：以主模块 A 为中心启动其依赖模块服务，每模块分配一个并行专家，将 Mock 调用逐个切换为真实调用，循环契约测试直至 100% 通过，产出集成报告。契约测试判据（契约唯一源/严格模式/状态码矩阵/错误结构一致）见 Step 6a，只需验契约一致性时可单跑。取代直接调用 /ops-agent 的粗粒度联调。触发方式：/integrate-modules（兼容别名 /contract-test，原同名 skill 已并入本 skill Step 6a）。来源：AINative apex-sdd debug-integration 7 Phase 移植（Git 检查点/并行专家/一次一改/优先改 A 适配依赖）。
+description: 模块联调编排。SDD 环节 6 专属执行引擎：以主模块 A 为中心启动其依赖模块服务，每模块分配一个并行专家，将 Mock 调用逐个切换为真实调用，循环契约测试直至 100% 通过，产出集成报告。契约测试判据（契约唯一源/严格模式/状态码矩阵/错误结构一致）见 Step 6a，只需验契约一致性时可单跑。取代直接调用 /ops-agent 的粗粒度联调。触发方式：/integrate-modules（兼容别名 /contract-test，原同名 skill 已并入本 skill Step 6a）。来源：本库原创联调编排（参考内部语料，公开不可核验；7 Phase 结构，见 sources.lock.json#sources.ainative）。
 ---
 
 # 模块联调编排（环节 6）

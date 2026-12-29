@@ -1,6 +1,6 @@
 ---
 name: implement-feature
-description: SDD 环节 5 执行引擎（对应骨架 5·1-5·4，承载 Coding Loop 循环体/Gate 审计/Worker 协议细节）：路由决策（S0 应用类型）→ 后端协议（任务拆分 Task Group→Coding Loop MAX_ITERATIONS=10/STALL_THRESHOLD=2→Phase Gate 5 级审计→Gate 失败计数与 [B] blocked→对话式修正→openspec-verify-change 完成处理）/ 前端协议（6-Pre-Check→工程初始化→加载设计系统→五阶段流水线 框架/视觉/交互/数据/优化→交付审核清单→无设计稿降级）/ 全栈并行。规格验收驱动：每层先取 SPEC 已写下的验收判据，每层完成后必须有编译+测试证据（Worker 单任务逐层基线）。触发方式：/implement-feature。来源：融合 Addy Osmani build 流程 + Superpowers verification-before-completion 的证据驱动 + Harness 课程第4课逐层实现。
+description: SDD 环节 5 执行引擎（对应骨架 5·1-5·4，承载 Coding Loop 循环体/Gate 审计/Worker 协议细节）：路由决策（S0 应用类型）→ 后端协议（任务拆分 Task Group→Coding Loop MAX_ITERATIONS=10/STALL_THRESHOLD=2→Phase Gate 5 级审计→Gate 失败计数与 [B] blocked→对话式修正→openspec-verify-change 完成处理）/ 前端协议（6-Pre-Check→工程初始化→加载设计系统→五阶段流水线 框架/视觉/交互/数据/优化→交付审核清单→无设计稿降级）/ 全栈并行。规格验收驱动：每层先取 SPEC 已写下的验收判据，每层完成后必须有编译+测试证据（Worker 单任务逐层基线）。触发方式：/implement-feature。来源：融合 Addy Osmani agent-skills（`.claude/commands/build.md`，command 非 skill）+ Superpowers verification-before-completion 的证据驱动 + Harness 课程第4课逐层实现。
 ---
 
 # 基于 Spec 的功能实现（环节 5 执行引擎）

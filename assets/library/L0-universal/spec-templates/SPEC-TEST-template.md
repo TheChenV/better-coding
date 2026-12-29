@@ -1,3 +1,13 @@
+---
+id: ""              # 如 SPEC-TEST-{模块}
+kind: spec-test
+status: draft
+version: 0.1.0
+owner: ""
+requires: []
+covers: []          # 覆盖的 FR-### / SC-###
+source: ""
+---
 # SPEC-TEST - 测试计划文档
 
 > **文档编号**: SPEC-TEST-[项目编号]-[序号]

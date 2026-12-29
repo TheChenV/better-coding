@@ -1,3 +1,14 @@
+---
+id: ""              # 如 SPEC-BE-{模块}-001
+kind: spec-be
+status: draft
+version: 0.1.0
+owner: ""
+requires: []        # 上游 ARCH/PRD id
+covers: []          # 覆盖的 FR-###
+contracts: []       # SPEC-API 引用
+source: ""
+---
 # SPEC-BE - 后端模块设计文档
 
 > **文档编号**: SPEC-BE-[项目编号]-[序号]
@@ -199,6 +210,8 @@ module-name/
 ### 5.2 核心业务逻辑
 
 **业务规则**:
+> 规则描述遵循 EARS 五句式（与 PRD §3.2 功能需求同约定；机检 `assets/kernel/ears-lint.mjs`）。
+
 | 规则ID | 描述 | 实现位置 | 关联功能 |
 |--------|------|---------|---------|
 | BR-001 | [规则描述] | [service层] | F-001 |

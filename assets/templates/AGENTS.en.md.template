@@ -1,0 +1,46 @@
+# AGENTS.md (English skeleton — i18n, IP-8)
+
+> Bilingual support: this is the English skeleton mirroring the Chinese AGENTS.md.template.
+> Single source of truth per project; pick one language per project (or maintain both via sync).
+> Structure aligns with the agents.md open standard (Setup / Code style / Testing / Boundaries).
+
+## Project Overview
+- Name: {project}
+- Purpose: {one-line from PRD/MRD}
+- App type: {Backend-Only | Full-Stack}
+
+## Tech Stack
+| Layer | Technology | Source |
+|-------|-----------|--------|
+| {backend/frontend/db} | {tech} | {scaffold file / declaration} |
+
+## Setup Commands
+| Action | Command |
+|--------|---------|
+| Install | {from scaffold} |
+| Build | {from scaffold} |
+| Test | {from scaffold} |
+| Lint | {from scaffold} |
+
+## Project Structure
+{directory scan, derivable facts only — no fabrication}
+
+## Code Style & Conventions
+- Naming: {from rules/code-naming-convention}
+- Layering: {from ARCH}
+- API conventions: {from SPEC-API}
+
+## Testing
+- Unit coverage threshold: {from SPEC-TEST 4.2}
+- Mutation score (P0 paths): {threshold}
+- Independent verification: generator does not grade (constitution C2)
+
+## Boundaries (Do NOT)
+- No secrets in committed files
+- No irreversible ops without human confirmation (constitution C1)
+- No direct edits to constitution files — propose diffs for human review (constitution C3)
+- Spec before code; evidence before "done"
+
+## Runtime Prerequisites
+- Node >= 18 (harness scripts); see .qoder/rules/harness-runtime-gates.md
+- Framework self-maintenance: 3-step sync driven by always-on rule; views are projections of the artifact graph

@@ -36,7 +36,7 @@
 回复：全部确认 / 调整【编号】 / 跳过
 ```
 
-> **可选装配项说明（v4.0.0）**：检测到 react/vue 信号时，建议清单追加 ui-ux-pro-max（67 风格/161 配色/57 字体配对的设计知识库，官方支持 `uipro init --ai qoder`）。仅在用户确认后执行安装，并记入 profile `assembled.l1`。UI 设计的编排能力由 L0 `ui-design` skill 承担（优先调用 Qoder 内置设计类 skill）。
+> **可选装配项说明（v4.0.0）**：检测到 react/vue 信号时，建议清单追加 ui-ux-pro-max（本地数据集 89 行风格（active 51 / supplemental 29 / deprecated 9；可检索 80）/ 194 配色 / 74 字体搭配 / 141 UX 准则 / 20 GSAP / 23 栈（含 pyside6-qss）；吸收自上游 ui-ux-pro-max main@336a501baf 策展子集，基准 release v2.15.0）。仅在用户确认后执行安装，并记入 profile `assembled.l1`。UI 设计的编排能力由 L0 `ui-design` skill 承担（优先调用 Qoder 内置设计类 skill）。
 
 **禁止**：清单中出现"请告诉我你的技术栈"这类开放问题。
 
@@ -45,12 +45,12 @@
 1. **L1 复制**：从 `SKILL assets/library/L1-techstack/{stack}/` 读取 → 复制到 `.qoder/rules/`、`.qoder/skills/` 等
 2. **L2 填写**：从 `SKILL assets/templates/L2-project/` 读取模板 → 按 B.4 规则填写 → 落盘 `.qoder/rules/` 等
 3. **Hooks 激活（只注册 L0，宁缺毋假）**：
-   1. L0 的 11 个 hook（v9.8.0 起含 `auto-finalize`）与技术栈无关，按 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 的注册口径整批写入 `.qoder/settings.json`；
+   1. L0 的 12 个 hook（v9.8.0 起含 `auto-finalize`；v9.13.1 补记 `constitution-guard`）与技术栈无关，按 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 的注册口径整批写入 `.qoder/settings.json`；
    2. **阶段 B 不为技术栈注册任何 hook**：栈级 lint 门禁由已注册的 `pre-commit-lint` 承担——它在 `harness.mjs` 内自行探测项目栈并直接运行对应 linter，探测不到即显式打印「跳过（不阻断）」，因此不存在「按栈再挂一个 lint hook」这件事；
    3. `.qoder/techstack-commands.json` 各栈的 `lint` 字段只用于指令集与 `/harness-next` 速查的命令预填，与 hook 装配无关；
    4. 任一 hook 的注册口径不完整时**不注册**，并在装配报告标注待补充项（禁止注册不可工作的占位 hook）。
 
-   > **Hooks 激活表（v9.0.0）**：L0 hooks 为 **10 个**（post-edit-format、pre-commit-lint、pre-merge-review、pre-push-test、session-start-context、block-dangerous、audit-log、sync-detector、stop-verify、ask-card-guard），事件绑定与 `settings.json` 注册口径见 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 与 `hook-registry.md`（唯一对照表）。v8.1.1 新增 ask-card-guard（PreToolUse / matcher=AskUserQuestion，选择卡 option.label 质量守卫，配套规则 ask-card-option-quality.md）。v9.0.0 起栈级 lint 占位 hook 已删除，门禁单源归 `pre-commit-lint`；仅当项目 `settings.json` 缺注册或注册口径不完整时，才重新执行上述子步。环节 6 联调能力以 **skill（integrate-modules，含《Mock 开关约定》一节）** 形态提供（v9.0.0 起命令外壳已退役，不再有 command 一层），不以 hook 形态提供（联调需人工/命令触发，不适合事件钩子）。
+   > **Hooks 激活表（v9.13.1）**：L0 hooks 为 **12 个**（post-edit-format、pre-commit-lint、pre-merge-review、pre-push-test、session-start-context、block-dangerous、audit-log、sync-detector、stop-verify、ask-card-guard、auto-finalize、constitution-guard），事件绑定与 `settings.json` 注册口径见 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 与 `hook-registry.md`（唯一对照表）。v8.1.1 新增 ask-card-guard（PreToolUse / matcher=AskUserQuestion，选择卡 option.label 质量守卫，配套规则 ask-card-option-quality.md）；v9.8.0 新增 auto-finalize；v9.13.0 新增 constitution-guard（PreToolUse / matcher=Write|Edit，拦 AI 直改宪法文件）。v9.0.0 起栈级 lint 占位 hook 已删除，门禁单源归 `pre-commit-lint`；仅当项目 `settings.json` 缺注册或注册口径不完整时，才重新执行上述子步。环节 6 联调能力以 **skill（integrate-modules，含《Mock 开关约定》一节）** 形态提供（v9.0.0 起命令外壳已退役，不再有 command 一层），不以 hook 形态提供（联调需人工/命令触发，不适合事件钩子）。
 4. **profile 更新**：assembled.l1/l2 记录组件 id；history 追加记录
 
 ## B.4 L2 填充规则（P4 边界）

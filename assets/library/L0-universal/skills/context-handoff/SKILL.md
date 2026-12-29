@@ -1,6 +1,6 @@
 ---
 name: context-handoff
-description: 会话上下文交接。长会话衰减或跨会话延续时刷新 docs/项目交接.md（目标与验收/已完成/已决策含否决项/未决问题/下一步/关键文件清单），新会话由 session-start-context hook 探测提示加载。触发方式：/context-handoff。来源：mattpocock /context-handoff（v6.0.0：CONTEXT.md 并入 PROJECT-LIVE.md 项目交接文档）。
+description: 会话上下文交接。长会话衰减或跨会话延续时刷新 docs/项目交接.md（目标与验收/已完成/已决策含否决项/未决问题/下一步/关键文件清单），新会话由 session-start-context hook 探测提示加载。触发方式：/context-handoff。来源：mattpocock/skills@main skills/productivity/handoff（旧名 context-handoff；main@558baad362af）。
 ---
 
 # 会话上下文交接（docs/项目交接.md）
@@ -9,7 +9,7 @@ description: 会话上下文交接。长会话衰减或跨会话延续时刷新 
 
 > **长会话必然衰减，交接比硬撑便宜。**
 > 上下文窗口是有限资源：主题数 >3、轮次 >15-20、当前主题占比 <30% 时，继续硬撑的返工成本远高于一次交接。
-> 来源：mattpocock /context-handoff — 让另一个会话（或另一个 agent）拿着任务单就能接着干。
+> 来源：mattpocock/skills@main skills/productivity/handoff（旧名 context-handoff）— 让另一个会话（或另一个 agent）拿着任务单就能接着干。
 > v9.0.0 起交接面独立成文件：写入 `docs/项目交接.md`（ai 语义，手工修正保留）。手册 `docs/PROJECT-LIVE.md` 只承载提示词与进度，不再兼作交接分区——两处各写一份就是第二事实源。
 
 ## 触发条件

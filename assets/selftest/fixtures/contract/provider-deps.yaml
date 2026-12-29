@@ -1,0 +1,13 @@
+metadata:
+  module_name: "user"
+  module_path: "server/user"
+  role: "provider"
+  created_date: "2026-12-21"
+provides:
+  - name: "user-api"
+    api_version: "1.0.0"
+    contract_file: "docs/spec/001-user/SPEC-API.yaml"
+    base_path: "/api"
+    operations:
+      - "getUser"
+consumes: []

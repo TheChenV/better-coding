@@ -1,8 +1,11 @@
 NOTICE —— 本地改编范围（better-coding 对上游 ui-ux-pro-max 的再分发说明）
 ================================================================================
 
-本目录（`assets/library/L0-universal/skills/ui-ux-pro-max/`）是从第三方项目
-`nextlevelbuilder/ui-ux-pro-max-skill` **v2.13.0** 吸收而来的策展子集。
+本目录（`assets/library/L0-universal/skills/ui-ux-pro-max/`）是第三方项目
+`nextlevelbuilder/ui-ux-pro-max-skill` 的策展子集：
+- 初版吸收自 **v2.13.0**（2026-09-08）；
+- 当前对齐 **main@336a501bafa5d34c3d91f39b45d35636d410252b**（2026-12-27；
+  基准 release 仍为 v2.15.0，main 比该 tag 领先 207 commits，2026-12-29 复核）。
 
 同目录 `LICENSE` 是上游 MIT 许可证正文，逐字节未改；版权方为
 `Copyright (c) 2024 Next Level Builder`。上游 MIT 第 3 条要求版权声明与本许可
@@ -15,17 +18,20 @@ NOTICE —— 本地改编范围（better-coding 对上游 ui-ux-pro-max 的再�
 相对上游的本地改动只有三类
 --------------------------------------------------------------------------------
 
-1. 删除 `scripts/tests/` 及其测试夹具（本库不提供 pytest 入口）。
-2. 字体大表裁剪：上游 `google-fonts.csv`（1934 数据行 / 730KB）未随本库分发，
+1. 删除 `scripts/tests/` 及其测试夹具（上游 main 共 31 个 test_*.py 与 13 个
+   fixtures 文件；本库不提供 pytest 入口）。
+2. 字体大表裁剪：上游 `google-fonts.csv`（1934 数据行 / 约 747KB）未随本库分发，
    改带其**热度切片** `data/google-fonts-top60.csv`（按第 10 列 Popularity Rank
-   升序取前 60 族：Roboto rank 2 … Smooch Sans rank 37）。
+   升序取前 60 族：Roboto rank 2 … Smooch Sans rank 37；2026-12-29 对照 main 复核
+   前 60 顺序一致）。
 3. 不随本库分发的大包与二进制：
-   - `google-font-licenses.json`（433KB）→ 其那 60 行的切片已补为
-     `data/font-licenses-top60.csv`（v9.12.0 起在场）；
+   - `google-font-licenses.json`（433KB）→ 其那 60 族的许可类型切片
+     `data/font-licenses-top60.csv`；
    - `phosphor-icons-upstream.json`（824KB）、54 个 `.ttf` 字体文件（约 5.6MB）。
 
-`SKILL.md` 正文为本地改编（上游 214 行 → 本库 209 行），非逐字副本；
-`data/*.csv`（34 个同名文件）与 `scripts/*.py`（5 个文件）经核对与上游逐字节相同。
+`SKILL.md` 正文为本地改编（上游 main 245 行 → 本库 231 行），非逐字副本；
+其余 `data/` 表与 `scripts/*.py`（6 个文件，含 main 新增 `scripts/preview.py`）
+按 `absorbedFiles` 列表与上游 main@336a501baf 逐字节相同（派生 top60 两件除外）。
 
 --------------------------------------------------------------------------------
 ⚠️ 字体许可：本 NOTICE 不构成许可结论
@@ -46,3 +52,18 @@ OFL 58、APACHE2 1、UFL 1），但**标签不等于授权条款**。
 `data/catalog-summary.json` 里的 sha256 是**上游整包快照**的指纹。本库裁剪后该
 指纹不再自洽 —— 请勿用它做完整性校验。裁剪后的实际口径以 `data-provenance.json`
 的 `absorbedFiles` / `excludedFiles` 为准。
+
+--------------------------------------------------------------------------------
+2026-12-29 上游复核与对齐（v9.14.0）
+--------------------------------------------------------------------------------
+
+- 上游 main 最新状态：main@336a501baf（2026-12-27）；最新 release 仍为 v2.15.0
+  （2026-08-13），main 比该 tag 领先 207 commits。
+- 相对本地 2.13.0 基数，共合入 **20 个差异逐字文件 + 2 个新增文件**
+  （`data/stacks/pyside6-qss.csv`、`scripts/preview.py`）；数据统计随之更新
+  （styles 89 行 active 51、colors 194、ux-guidelines 141、motion 20、
+  products/ui-reasoning 194、stacks 23 等）。
+- 44 个旧上游逐字件复核：20 差异已合入、23 无差异保持、LICENSE 不变；本轮后
+  `absorbedFiles` 50 条（46 上游逐字 + 2 本地派生 + 1 本地改编 + 1 本地撰写），
+  磁盘 51 文件（含根下本地台账 `data-provenance.json`）。
+- 详见 `data-provenance.json#upstreamReview`。

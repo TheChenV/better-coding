@@ -1,0 +1,10 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "t", "version": "2.0.0" },
+  "paths": {
+    "/users/{id}": {
+      "get": { "operationId": "getUser", "parameters": [{ "name": "id", "in": "path", "required": true }, { "name": "tenant", "in": "query", "required": true }], "responses": { "200": { "description": "ok" } } }
+    }
+  },
+  "components": { "schemas": { "Status": { "enum": ["a", "b"] } } }
+}

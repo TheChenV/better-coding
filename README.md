@@ -12,9 +12,9 @@
 
 2. 在该项目里对 AI 说一句 **「用 better-coding 初始化这个项目」**。这是阶段 A：零提问装配，落盘 `.qoder/`（规则/技能/子代理/命令/hooks/脚本）+ `docs/`（提示词手册与可视化面板）。
 
-3. 之后按 SDD 九环节推进（需求澄清 → 架构 → 模块规格 → 实现 → 联调 → 测试 → 上线 → 迭代），每一步在 `docs/PROJECT-LIVE.md` 里都有可直接复制的提示词；框架自己维护自己——3 步同步 + 46 条机器判据兜底。
+3. 之后按 SDD 九环节推进（需求澄清 → 架构 → 模块规格 → 实现 → 联调 → 测试 → 上线 → 迭代），每一步在 `docs/PROJECT-LIVE.md` 里都有可直接复制的提示词；框架自己维护自己——3 步同步 + 机器判据兜底（判据清单由 `harness-verify` 随库分发，不在本文件复述数字）。
 
-前置要求：**Node ≥ 18**（脚本层三平台同一语言，不依赖 Python/PowerShell）。当前版本号以 `manifest.json` 的 `version` 为唯一事实源，本文件不复制数字。
+前置要求：**Node ≥ 18**（框架脚本层三平台同一语言，不依赖 Python/PowerShell；`ui-ux-pro-max` 的检索脚本可选使用 Python，不可用时按其 SKILL 指引降级直读 CSV）。当前版本号以 `manifest.json` 的 `version` 为唯一事实源，本文件不复制数字。
 
 > 💡 网络提示：在部分网络环境下 `git clone` 需要代理。命令行走不通时，也可以直接下载 ZIP 后把根目录改名为 `better-coding` 放进 `.qoder/skills/`。
 
@@ -44,7 +44,7 @@
 | 契约漂移检测（机械门禁） | 环节 3 末按 `docs/harness-templates/deps-template.yaml` 逐模块登记接口版本 → 环节 6 开工前跑 `node .qoder/scripts/contract-drift.mjs --all`；provides 与 pinned 按 semver 比对，major 不等即 `breaking_drift` **退出码 1 阻断**（本库唯一以退出码为判据的门禁，散文红线不算检查） |
 | 单文件指导中心 + HTML 可视化 | `docs/PROJECT-LIVE.md`（阶段 A 落盘，**由 `tools/build-manual.mjs` （构建期工装，不随本库交付）从骨架确定性生成，不手工编辑**）：SDD 提示词手册（**9 环节 × 22 步骤子块**，每环节一个标题（###）+ 步骤区块（####）；提示词整段可复制、自包含，复制到新会话不丢信息，八段白话标签：这一步我要拿到 / 为什么要单独做 / 我能提供的材料 / 参考格式 / 请交付到 / 请按下面顺序做 / 红线（绝对不能做）/ 怎样算做完（请逐条打勾），格式与禁词表基准 `.qoder/briefing-skeletons.md`『提示词自包含契约』；产出型步骤按批次/模块拆区块，分支型环节（5/9）只渲选中分支）+ 进度表 + 项目概况；**任务上下文已拆成独立文件 `docs/项目交接.md`**（换会话、换话题时先看它）；配套 `docs/PROJECT-LIVE.html` 可视化面板（仓库内文件树可见，浏览器双击直接打开，自包含单文件零外部依赖；C4 三视图架构拓扑：Mermaid+ELK 自动布局，节点带状态徽标（待开发/进行中/已完成/存在Bug）+ 悬停关联链路高亮 + 技术栈详情；初态即有三张最小示意图，标签一律带"示意"前缀以免被误认真拓扑），两者同源自动更新，滞后时 `/live-refresh` 手动刷新 |
 
-**组件规模（单一事实源：`manifest.json#componentCounts` 与 `migration-map.json#finalCounts`，两处必须一致）**：16 rules（含领域词汇本、ask-card-option-quality 选择卡选项质量与 harness-runtime-gates 运行时门禁内幕；落盘 `.qoder/rules/` 为 17，多的那 1 条是自维护规则 harness-continuous-sync）/ 26 skills / 3 agents / 6 commands / 11 hooks（含 ask-card-guard 选择卡质量守卫，PreToolUse / matcher=AskUserQuestion；含 auto-finalize——交付物一落盘就按磁盘事实登记定稿事实。全部只有一个 Node 入口 `harness.mjs hook <子命令>`；本维度数的是注册子命令去重集，与 `hook-registry.md` 主表行数不同口径）/ 10 个 spec 模板 / 5 个脚本（`assets/templates/scripts/*.mjs`，原样落盘 `.qoder/scripts/`：`phase-a-init` + `harness`（hook 单入口）+ `hook-ask-card` + `harness-verify` + `build-panel`）/ 1 份 schemas（`sdd-artifacts.yaml`，reference-only 声明式 artifact 依赖图，库级不落盘）；另有 5 个技术栈的 L1 组件与 3 rules + 3 skills + 7 agents 的 L2 模板（其中 4 个 agent 为阶段 B 可选装配的专职专家：planner / developer / test-runner / security-auditor）。（落盘 `.qoder/rules` 为 17 = 库 L0 16 + 1 条自维护 `harness-continuous-sync`，harness-verify 期望值同为 17；`docs/harness-templates/` 落盘 11 件 = 10 个 spec 模板 + 1 份 `deps-template.yaml`，两个口径别混。）
+**组件规模（单一事实源：`manifest.json#componentCounts` 与 `migration-map.json#finalCounts`，两处必须一致）**：16 rules（含领域词汇本、ask-card-option-quality 选择卡选项质量与 harness-runtime-gates 运行时门禁内幕；落盘 `.qoder/rules/` 为 17，多的那 1 条是自维护规则 harness-continuous-sync）/ 26 skills / 3 agents / 6 commands / 12 hooks（含 ask-card-guard 选择卡质量守卫与 constitution-guard 宪法守卫；含 auto-finalize——交付物一落盘就按磁盘事实登记定稿事实。全部只有一个 Node 入口 `harness.mjs hook <子命令>`；本维度数的是注册子命令去重集）/ 10 个 spec 模板 / 5 个模板脚本（`assets/templates/scripts/*.mjs`：`phase-a-init` + `harness`（hook 单入口）+ `hook-ask-card` + `harness-verify` + `build-panel`；另 `contract-governance/contract-drift.mjs` 同落 `.qoder/scripts/`，落盘合计 6）/ 1 份 schemas（`sdd-artifacts.yaml`，reference-only 声明式 artifact 依赖图，库级不落盘）；另有 5 个技术栈的 L1 组件与 3 rules + 3 skills + 7 agents 的 L2 模板（其中 4 个 agent 为阶段 B 可选装配的专职专家：planner / developer / test-runner / security-auditor）。（落盘 `.qoder/rules` 为 17 = 库 L0 16 + 1 条自维护 `harness-continuous-sync`，harness-verify 期望值同为 17；`docs/harness-templates/` 落盘 11 件 = 10 个 spec 模板 + 1 份 `deps-template.yaml`，两个口径别混。）
 
 **SDD 9 环节 × 多步骤子块**：①需求澄清（3 步骤：多专家并行产统一 MRD → 按应用多份统一 PRD → Full-Stack 交互原型工程）、②架构设计（2）、③模块设计（2，六件套齐备后按 `deps-template.yaml` 逐模块登记接口版本）、④UI 设计（2 步骤：4·1 定稿（含原型与视觉方向，单路线无选路）+ 4·2 还原核对）、⑤开发实现（S0 应用类型路由，4 步骤：后端/前端/全栈）、⑥联调（1 步；开工前先跑接口版本比对，漂移即停）、⑦集成测试（2）、⑧部署上线（1，四件合一）、⑨迭代回顾（S0 三路分诊，5）；骨架库共 **22 个步骤子块**，每子块自带可复制提示词 + 参数清单 + 对话建议 + next_hint 下一步衍接。
 
@@ -52,7 +52,7 @@
 
 | 层级 | 装配阶段 | 内容 | 触发条件 |
 |------|---------|------|---------|
-| L0 通用层 | 阶段 A | 16 rules（含领域词汇本与选择卡选项质量）/ 26 skills / 3 agents / 6 commands / 11 hooks（注册项，非文件）/ 10 个 spec 模板/ 5 个 `.mjs` 脚本 | 初始化即落盘，零信息依赖 |
+| L0 通用层 | 阶段 A | 16 rules（含领域词汇本与选择卡选项质量）/ 26 skills / 3 agents / 6 commands / 12 hooks（注册项，非文件）/ 10 个 spec 模板 / 5 个模板脚本（落盘 `.qoder/scripts/` 6 个，含 contract-drift） | 初始化即落盘，零信息依赖 |
 | L1 技术栈层 | 阶段 B | Python / TypeScript / Java / Go / React 各自的 rules、skills、hooks | 脚手架文件信号或用户声明技术栈 |
 | L2 项目定制层 | 阶段 B | 领域术语表、分层依赖、API 约定等项目级组件 | PRD/ARCH/SPEC 等文档信号出现 |
 
@@ -76,7 +76,7 @@
 | `/integrate-modules` | integrate-modules | 环节 6 模块联调编排（环节 6 唯一入口；含归档合并与破坏性操作确认清单） |
 | `/ui-design` | ui-design | 环节 1·步骤 3 交互原型工程脚手架（仅 Full-Stack） |
 | `/ui-design` | ui-design | 环节 4 UI 设计编排（单路线两步：4·1 定稿 + 4·2 还原核对） |
-| `/ui-ux-pro-max` | 界面设计引擎（吸收自上游 ui-ux-pro-max 2.13.0）：风格 / 配色 / 字体 / 图表候选查询 | 环节 1·3 与 4 的设计取值查询 |
+| `/ui-ux-pro-max` | 界面设计引擎（吸收自上游 ui-ux-pro-max v2.15.0 / main@336a501baf）：风格 / 配色 / 字体 / 图表 / UX / 23 栈候选查询 | 环节 1·3 与 4 的设计取值查询 |
 
 > 其余 14 个 skill 的指令名一律 = `/` + skill 目录名（`/create-proposal`、`/create-module-spec`、`/create-adr`、`/run-tests`、`/deploy`、`/release`、`/rollback`、`/precode-alignment`、`/quick-spec`、`/branch-workflow`、`/harness-analyze`、`/platform-profile`、`/migrate-legacy`、`/performance-optimization`）。
 
@@ -173,13 +173,22 @@ node <SKILL 库根>/assets/templates/scripts/phase-a-init.mjs --project-root <�
 | 场景 | 推荐能力 | 分工说明 |
 |------|----------|----------|
 | 完整流水线长任务 / 中大型特性 | 连续执行 | 走 SDD 全链时用连续执行把 9 环节在一次会话里串完；门禁仍按 spec/implement/release 3 道把关（以当前环境实际可用为准） |
-| 多模块并行实现 | 多专家并行 + 内置 `dispatching-parallel-agents` | 模块间无依赖时并行派发；本库 3 个 agent（architect / ops-agent / spec-review-agent）随 L0 落盘，另有 planner / developer / test-runner / security-auditor 4 个为阶段 B 可选装配；全部按环节映射到可派生的专家角色（不依赖任何平台面板）（以当前环境实际可用为准） |
+| 多模块并行实现 | 多专家并行 + 可选社区 skill `dispatching-parallel-agents`（superpowers 系，非 Qoder 内置，本库不依赖） | 模块间无依赖时由主会话用 `Agent` 工具并行派发；本库 3 个 agent（architect / ops-agent / spec-review-agent）随 L0 落盘，另有 planner / developer / test-runner / security-auditor 4 个为阶段 B 可选装配；全部按环节映射到可派生的专家角色（不依赖任何平台面板）（以当前环境实际可用为准） |
 | 需求环节多专家并行协同（环节 1·步骤 1） | 多专家并行（可配置面板） | `/create-proposal` 由主 Agent 兼任 TL，同轮并行派遣 N 个领域专家独立 subagent（默认 6 专家设定由 create-proposal 编排五要素权威承载，1·1 提示词仅引用；规模与种类由 profile 的 `mrdPanelMode`/`mrdPanelSize`/`mrdPanelRoles` 配置；token 受限或 subagent 不可用时降级 `frontier`） |
 | UI 设计协作 / 非技术干系人评审原型 | **单路线：内置设计能力** | 环节 4 `/ui-design` 为**单路线两步**：4·1 定稿（含交互原型与视觉方向，给它风格要求即可）、4·2 还原核对；不接 Figma、不收参考图、不依赖外部设计工具（原 A/B/C/D 四路径决策与 `ui-to-code` agent、`docs/spec/UI-路径决策-*.md` 产物均已退役，去向见下方旧名表） |
 | 每环节的执行形态选型 | **建议字段**（环节级「本环节建议」+ 步骤级「建议怎么用」） | `docs/PROJECT-LIVE.md` 每个环节标题与步骤区块直接给出推荐执行形态（连续执行 / 交互确认 / 多专家并行 / 新窗口 / 内置设计类能力）；三元组口径（运行模式×协作模式×窗口）留在骨架「形态建议」执行契约；取数来源为库级 `references/stage-agent-skill-map.md`（reference-only，不落盘项目） |
 | 架构理解 / 代码库导航 | RepoWiki | 作为架构上下文来源，优先于全库扫描；新会话开始建议先查阅（以当前环境实际可用为准） |
 | 上下文衰减 / 长会话 | 新窗口会话 + `/context-handoff` 衍接 | 出现重复行为/方案锚定/回答变泛信号时，先 `/context-handoff` 生成交接文档再开新会话（以当前环境实际可用为准） |
-| 与内置 `/better-harness` 分工 | 各司其职 | 本框架负责装配与日常同步（不产生晋升/降级候选）；`/better-harness` 负责周期性 harness 好坏审计与处置建议，并已纳入本库**版本升级验收门禁**（升级后必须跑一次，见 `references/upgrade-protocol.md`）（以当前环境实际可用为准） |
+| 与官方市场插件 `/better-harness` 分工（需安装，非预装） | 各司其职 | 本框架负责装配与日常同步（不产生晋升/降级候选）；已安装的 `/better-harness`（官方市场插件）负责周期性 harness 好坏审计与处置建议，并已纳入本库**版本升级验收门禁**（升级后必须跑一次，未安装则先提示安装，见 `references/upgrade-protocol.md`） |
+
+## 五之二、可视化资产：固定模板与 archify 的分工
+
+| 资产 | 性质 | 生成/更新方式 |
+|------|------|---------------|
+| `docs/PROJECT-LIVE.html` | **固定模板 + 数据块**：模板壳、Mermaid/ELK 引擎、交互与色板是固定代码；只有 `SYNC_DATA:BEGIN/END` 之间的数据块（`DIAGRAMS`/`LEGENDS`/`ACARDS`/`techStacks`）随同步再生成 | 阶段 A 由 `build-panel.mjs` 把 `PROJECT-LIVE.template.html` + `PROJECT-LIVE.bundle.js`（brotli 压缩件按需膨胀到用户缓存）拼接一次；后续同步由 AI 按 `/live-refresh` 规则重写数据块（固定区**永不**由 AI 重写；V8 数据块 lint 兜底） |
+| `docs/architecture.html` | **archify 产物**：archify 3.4.0 从产物图（`.qoder/artifact-graph.json`，graph-compile 编译）→ Typed JSON IR → finalize 原子交付（校验 + 哈希回执） | `node <skillRoot>/assets/kernel/kernel.mjs visualize --project-root .`，或 `kernel sync --profile --archify` 一站式再生；archify 缺席则显式 SKIP（宁缺毋假）。`architecture_visual_valid` / `panel_topo_lag` / `panel_elk_layout` 判据按其在场让位 |
+
+两者不是替代关系：`PROJECT-LIVE.html` 面向人读的进度/状态/技术栈面板，`architecture.html` 是产物图驱动的架构可视化。archify 安装命令见 `manifest.json#dependencies.archify.installCmd`（skills CLI 装到 `.agents/skills/archify`；Qoder CLI 1.1.11 起 `.agents/skills` 兼容来源默认开启；CN 桌面 App 未确认时手动落 `.qoder/skills/archify` 兜底）。
 
 ## 六、文档地图
 

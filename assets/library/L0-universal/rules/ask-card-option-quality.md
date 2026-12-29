@@ -1,6 +1,6 @@
 ---
-description: 选择卡契约 v10 - AskUserQuestion 的 label 会渲染且是唯一回传给模型的字段：候选值进 label、推荐项置首、description 不重复 label
-trigger: always_on
+description: 选择卡契约 v10 - AskUserQuestion 的 label 会渲染且是唯一回传给模型的字段：候选值进 label、推荐项置首、description 不重复 label。发选择卡前必读。
+trigger: model_decision
 ---
 
 # 选择卡契约 v10

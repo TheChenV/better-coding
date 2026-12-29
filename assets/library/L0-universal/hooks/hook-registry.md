@@ -15,6 +15,7 @@
 | `hook pre-push-test` | PreToolUse | `Bash` | `if: "Bash(git push*)"` | 60 | 是（测试失败 exit 2） | 同上 | 同上按档分话术并点名仓库根与当前分支；`mode=local` 却发生推送时 stdout 提示档不对，但**测试照跑不跳过**（不借模式之名放松门禁） |
 | `hook pre-merge-review` | PreToolUse | `Bash` | `if: "Bash(git merge*)"`，`async: true` | 30 | 否（恒 exit 0，仅提示） | `tool_input.command`，另读 git 状态与 `profile.git` | 按档放行话术同上（`none`/未找到仓库时 stdout 一行说明并 return 0，避免逐条 git 命令空跑输出空字段）；否则 stdout 合并前检查清单 |
 | `hook ask-card-guard` | PreToolUse | `AskUserQuestion` | — | 10 | 默认否；`ASK_CARD_GUARD_BLOCK=1` 时 exit 2 | `tool_name`、`tool_input.questions[].{question,header,options[].{label,description}}` | 警告模式 stdout 一个 `hookSpecificOutput.additionalContext` JSON；阻断模式 stderr 同一段文本 |
+| `hook constitution-guard` | PreToolUse | `Write\|Edit` | — | 5 | 是（exit 2） | `tool_input.file_path`（回退 `tool_input.path`） | 命中宪法文件基名清单（harness-verify / harness-selftest / baseline / harness / migration-map / manifest / sdd-gates-checklist / constitution / constitution-guard / artifact-frontmatter.schema）或 `assets/selftest/` 目录 → stderr 拦截理由（AI 只提 diff 走人审，防 evaluator tampering）；普通文件 exit 0 |
 | `hook post-edit-format` | PostToolUse | `Write\|Edit\|NotebookEdit` | — | 30 | 否（恒 exit 0） | `tool_input.file_path`（不存在即静默放行） | 四种非成功形状各有一行回显，**都不等于"已格式化"**：① 无格式化器→"未找到 x 的格式化工具"；② 路径越出项目根→跳过；③ 路径含 shell 元字符（引号/反引号/$/&/|/;/括号/%/反斜杠，含 `it's.tsx` 这类合法但危险的文件名）→跳过；④ **找到格式化器但退出码非 0**→逐腿报退出码 + 末行"尝试过但没成功"（v9.12.0 review 修：旧写法丢弃退出码就计入成功，把④伪装成已格式化，还会跳过后续兜底腿） |
 | `hook audit-log` | PostToolUse / Stop / UserPromptSubmit | 同上 / — / — | — | 10 | 否 | `hook_event_name`、`tool_name`、`tool_input.file_path` | 无输出；落 `.qoder/logs/audit-<date>.log` 一行（UTF-8 无 BOM、自带换行） |
 | `hook sync-detector` | **PostToolUse** | `Write\|Edit\|NotebookEdit` | — | 10 | 否 | `tool_input.file_path` + `.qoder/harness-profile.json#knownDocs` | stdout 同步提醒（新文档未登记 / 规格漂移） |
@@ -26,7 +27,7 @@
 
 ## 与技术栈相关的填充点（阶段 B）
 
-`block-dangerous` / `audit-log` / `stop-verify` / `sync-detector` / `ask-card-guard` / `auto-finalize` 与技术栈无关，默认启用。
+`block-dangerous` / `audit-log` / `stop-verify` / `sync-detector` / `ask-card-guard` / `auto-finalize` / `constitution-guard` 与技术栈无关，默认启用。
 `post-edit-format`（ts/js/json/css/html→prettier、py→black 否则 ruff、go→gofmt、java→不动）、
 `pre-commit-lint`（Node 需 `package.json` + 本地 eslint；Python 需 `pyproject.toml` 或 `requirements.txt` + ruff；Go 需 `go.mod` + golangci-lint；Java 需 `pom.xml` + mvn，**首个命中即止**）、
 `pre-push-test`（Node `npm test`、Python pytest、Go `go test ./...`、Java mvn）由入口自行探测项目栈，**探测不到即显式打印"跳过（不阻断）"**，不静默放行。

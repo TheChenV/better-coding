@@ -5,7 +5,7 @@ trigger: model_decision
 
 # 代码审查标准
 
-> 来源：Matt Pocock code-review 双轴模型 + Addy Osmani 五维审查体系。
+> 来源：Matt Pocock code-review（mattpocock/skills@main skills/engineering/code-review）+ Addy Osmani 五维审查体系（addyosmani/agent-skills@main skills/code-review-and-quality）。
 
 ## 双轴审查模型
 

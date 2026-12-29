@@ -1,0 +1,46 @@
+# CI 三闸模板（IP-7，阶段 B 可选装配，不进阶段 A 预算）
+# 用法：复制到用户项目 .github/workflows/harness-ci.yml，按项目栈调整。
+# 三层过滤：确定性扫描（阻断）→ 规格对齐（阻断/警告按策略）→ AI 评审（建议，合并权留给人）。
+name: harness-ci
+
+on: [push, pull_request]
+
+jobs:
+  # 闸 1：确定性门（阻断）——机器硬检查，不可逆/合规/契约
+  deterministic-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: harness 校验
+        run: node .qoder/scripts/harness-verify.mjs
+      - name: 契约漂移门
+        run: node .qoder/scripts/contract-drift.mjs --all --format text
+      - name: 产物图追溯/无环
+        run: node .qoder/skills/better-coding/assets/kernel/graph-compile.mjs --project-root . --check
+      - name: 密钥扫描
+        run: |
+          node .qoder/skills/better-coding/assets/kernel/secret-scan.mjs --stdin < <(git diff --cached || git show HEAD)
+      - name: archify 架构漂移门（fail-on-drift，需 archify-action）
+        run: echo "archify-action compare/code-analysis --fail-on error（装配 archify 后启用）"
+      - name: AI 提交打标校验
+        run: node .qoder/skills/better-coding/assets/kernel/ai-commit-tag.mjs check --message "$(git log -1 --pretty=%B)"
+
+  # 闸 2：规格对齐门（阻断/警告按企业策略）
+  spec-align-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 跨产物一致性（harness-analyze 经 action）
+        run: echo "spec-drift / harness-analyze（AI 经 action 在 CI 跑，策略=阻断或警告）"
+
+  # 闸 3：AI 评审（建议性，合并决定权留给人）
+  ai-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AI code review（建议性）
+        run: echo "CodeRabbit/Qodo/Copilot review（建议性，不自动放行合并）"

@@ -9,7 +9,7 @@ description: >-
   初始化 Harness, 搭建项目框架, 装配组件, 技术栈变了, 升级 Harness 组件, 刷新项目状态,
   /harness-assemble, /harness-upgrade, /harness-next, /live-refresh.
 metadata:
-  version: "9.12.0"   # 人读装饰：Qoder 不解析 metadata，版本唯一事实源 = manifest.json
+  version: "9.14.0"   # 人读装饰：Qoder 不解析 metadata，版本唯一事实源 = manifest.json
   author: "Harness 组件库"
   tags:
     - harness
@@ -78,13 +78,13 @@ P1「阶段 A 不提问」与边界#4「落盘前展示清单」历史上互相�
 | 场景 | 推荐能力 | 分工 |
 |------|----------|------|
 | 完整流水线 / 中大型特性 | **连续执行（长任务）** | 本 SKILL 管规格与 3 道门禁，连续执行作长任务载体；走 SDD 全链时一次会话串完 9 环节 |
-| 多模块并行实现 | **多专家并行** + 内置 `dispatching-parallel-agents` | 模块无依赖时并行派发；本库 agent 的角色映射见下表 |
+| 多模块并行实现 | **多专家并行** + 可选社区 skill `dispatching-parallel-agents`（superpowers 系，非 Qoder 内置，本库不依赖） | 模块无依赖时由主会话用 `Agent` 工具并行派发；本库 agent 的角色映射见下表 |
 | 环节 1·步骤 1 需求协同 | **多专家并行** + 可配置面板 | `/create-proposal` 由主 Agent 兼任 TL，同轮并行派 N 个专家 subagent；默认 6 专家设定由 create-proposal 编排五要素权威承载（v8.2.0 起自骨架 1·1 下沉，1·1 仅引用）；规模种类由 profile 的 `mrdPanel*` 配置；token 受限或 subagent 不可用时降级 `frontier` |
 | UI 设计 / 干系人评审原型 | **单路线：内置设计能力** | 环节 4 自 v9.0.0 起两步（4·1 定稿含交互原型与视觉方向、4·2 还原核对），给风格要求即可；不接 Figma、不收参考图（原 A/B/C/D 四路径、`ui-to-code` agent、`UI-路径决策` 产物已退役） |
 | 每环节执行形态 | **建议字段**（环节级「本环节建议」+ 步骤级「建议怎么用」） | 手册直接给出推荐形态；三元组口径（运行×协作×窗口）留在骨架「形态建议」；取数来源库级 `references/stage-agent-skill-map.md`（reference-only，不落盘） |
 | 架构理解 / 代码库导航 | **RepoWiki** | 架构上下文优先于全库扫描；会话开始先查阅（若已生成） |
 | 上下文衰减 / 长会话 | 新窗口 + `/context-handoff` | 熔断见 `references/debugging-supplement.md`：调试超 2 小时无进展必须暂停；重复行为/方案锚定/回答变泛时先交接再开新会话 |
-| 与内置 `/better-harness` 分工 | 各司其职 | 本 SKILL 管装配与日常同步；`/better-harness` 管周期性 harness 好坏审计，已纳入**升级验收门禁**（升级后必跑一次，见 `references/upgrade-protocol.md`） |
+| 与官方市场插件 `/better-harness` 分工（需安装，非预装） | 各司其职 | 本 SKILL 管装配与日常同步；`/better-harness`（官方市场插件，已安装时）负责周期性 harness 好坏审计，已纳入**升级验收门禁**（升级后必跑一次，未安装则提示安装，见 `references/upgrade-protocol.md`） |
 
 **本库 agent → 并行专家角色**（专家角色由提示词内联合成，本库 agent 作角色素材；完整映射见 `references/stage-agent-skill-map.md`）。3 个随 L0 落盘，标「可选装配」的 4 个自 v9.0.0 起需阶段 B 确认——未装配时同名专家仍由主会话内联合成，能力不因此缺失：
 
@@ -138,7 +138,7 @@ P1「阶段 A 不提问」与边界#4「落盘前展示清单」历史上互相�
 
 ## 边界与禁止事项
 
-1. **不覆盖用户已定制内容**：装配前比对目标文件与 assets 版本，不同则跳过（脚本内置 SHA256 保障，不靠确认卡）。🔴 **唯一例外**：`docs/PROJECT-LIVE.html` 是**拼接产物**、不在复制面内，SHA256 两态只决定"是否先另存 `.bak`"，**不决定是否重建**——复跑须带 `--skip-panel` 才谈得上保护，见「阶段 A · 执行序 1」。
+1. **不覆盖用户已定制内容**：装配前比对目标文件与 assets 版本，不同则跳过（脚本内置 SHA256 保障，不靠确认卡）。🔴 **唯一例外**：`docs/PROJECT-LIVE.html` 是**拼接产物**、不在复制面内，SHA256 两态只决定"是否先另存 `.bak`"，**不决定是否重建**——复跑须带 `--skip-panel` 才谈得上保护，见「阶段 A 的执行序 1」。
 2. **不假设技术栈**：无信号则装配清单留空并说明
 3. **不动业务代码**：只操作 `.qoder/` 与 `docs/`
 4. **落盘前展示清单**：阶段 A 非阻断（同轮展示即执行）；阶段 B 须用户确认

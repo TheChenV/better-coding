@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-29",
+  "policy": {
+    "maxReviewAgeDays": 180
+  },
+  "sources": {
+    "superpowers": {
+      "repo": "obra/superpowers",
+      "ref": "main",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "version": "v7.1.0",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "mattpocock": {
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "addyosmani": {
+      "repo": "addyosmani/agent-skills",
+      "ref": "main",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "version": "v0.6.21",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "bmad": {
+      "repo": "bmad-code-org/BMAD-METHOD",
+      "ref": "main",
+      "commit": "2047f07bc848a1f92fa28790237092cf3d260427",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "spec-kit": {
+      "repo": "github/spec-kit",
+      "ref": "main",
+      "commit": "571736d35db0f0611f2faf90bc0703f2eb632670",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "openspec": {
+      "repo": "Fission-AI/OpenSpec",
+      "ref": "main",
+      "commit": "59501036257ba732b3e1da7cc93431f65c1fc644",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "anthropics": {
+      "repo": "anthropics/skills",
+      "ref": "main",
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "ui-ux-pro-max": {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "ref": "main",
+      "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+      "version": "v2.15.0",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "archify": {
+      "repo": "tt-a1i/archify",
+      "ref": "tags/v3.5.0",
+      "commit": "e34325a0509413d9e69b4c7a51ad7d79e6f28ab8",
+      "version": "v3.5.0",
+      "reviewedAt": "2026-12-29",
+      "status": "active"
+    },
+    "karpathy": {
+      "repo": "multica-ai/andrej-karpathy-skills",
+      "ref": "main",
+      "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "reviewedAt": "2026-12-29",
+      "status": "low-activity",
+      "note": "pushed_at 2026-04-20；低频维护，仅作为 code-comment 理念来源"
+    },
+    "ainative": {
+      "repo": null,
+      "commit": null,
+      "reviewedAt": "2026-12-29",
+      "status": "unverifiable",
+      "note": "疑似内部课程/语料（apex-sdd）；公开 GitHub 搜索无同名仓库"
+    },
+    "original": {
+      "note": "本库原创或基于 Qoder 运行时实测取证，无外部上游",
+      "reviewedAt": "2026-12-29"
+    }
+  },
+  "assets": {
+    "rules": {
+      "api-design-principles": [
+        "spec-kit",
+        "original"
+      ],
+      "architecture-continuous-governance": [
+        "mattpocock",
+        "original"
+      ],
+      "ask-card-option-quality": [
+        "original"
+      ],
+      "code-comment": [
+        "karpathy",
+        "original"
+      ],
+      "code-complexity-limit": [
+        "addyosmani",
+        "original"
+      ],
+      "code-naming-convention": [
+        "mattpocock",
+        "original"
+      ],
+      "code-review-standards": [
+        "mattpocock",
+        "addyosmani"
+      ],
+      "code-security-basics": [
+        "addyosmani",
+        "original"
+      ],
+      "dependency-management": [
+        "addyosmani",
+        "original"
+      ],
+      "error-handling-principles": [
+        "mattpocock",
+        "original"
+      ],
+      "git-commit-message": [
+        "superpowers",
+        "original"
+      ],
+      "harness-continuous-sync": [
+        "original"
+      ],
+      "harness-runtime-gates": [
+        "original"
+      ],
+      "project-domain-glossary": [
+        "mattpocock",
+        "original"
+      ],
+      "spec-before-code": [
+        "spec-kit",
+        "superpowers"
+      ],
+      "testing-principles": [
+        "addyosmani",
+        "original"
+      ],
+      "verification-with-evidence": [
+        "superpowers"
+      ]
+    },
+    "skills": {
+      "architecture-governance": [
+        "mattpocock",
+        "original"
+      ],
+      "branch-workflow": [
+        "original",
+        "mattpocock"
+      ],
+      "code-simplification": [
+        "addyosmani"
+      ],
+      "context-handoff": [
+        "mattpocock"
+      ],
+      "create-adr": [
+        "original"
+      ],
+      "create-architecture": [
+        "spec-kit",
+        "mattpocock",
+        "original"
+      ],
+      "create-module-spec": [
+        "original",
+        "ainative"
+      ],
+      "create-proposal": [
+        "mattpocock",
+        "superpowers",
+        "spec-kit",
+        "ainative"
+      ],
+      "deploy": [
+        "original"
+      ],
+      "harness-analyze": [
+        "spec-kit"
+      ],
+      "implement-feature": [
+        "addyosmani",
+        "superpowers",
+        "original"
+      ],
+      "integrate-modules": [
+        "original",
+        "ainative"
+      ],
+      "migrate-legacy": [
+        "original"
+      ],
+      "performance-optimization": [
+        "addyosmani"
+      ],
+      "platform-profile": [
+        "original"
+      ],
+      "precode-alignment": [
+        "mattpocock"
+      ],
+      "quick-spec": [
+        "original"
+      ],
+      "release": [
+        "original"
+      ],
+      "retrospective": [
+        "bmad",
+        "addyosmani"
+      ],
+      "rollback": [
+        "original"
+      ],
+      "run-tests": [
+        "original"
+      ],
+      "spec-aligned-review": [
+        "addyosmani",
+        "mattpocock",
+        "superpowers"
+      ],
+      "spec-delta": [
+        "openspec"
+      ],
+      "ui-design": [
+        "original",
+        "ainative"
+      ],
+      "ui-ux-pro-max": [
+        "ui-ux-pro-max"
+      ],
+      "web-e2e-test": [
+        "anthropics"
+      ]
+    },
+    "dependencies": {
+      "archify": "archify"
+    }
+  }
+}

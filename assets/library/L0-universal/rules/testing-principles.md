@@ -5,7 +5,7 @@ trigger: model_decision
 
 # 测试原则
 
-> 来源：Addy Osmani testing-patterns + Harness 课程第 5 课 — 测试是设计工具，不是验证工具。
+> 来源：Addy Osmani testing-patterns（addyosmani/agent-skills@main skills/test-driven-development/references/shared/testing-patterns.md）+ Harness 课程第 5 课 — 测试是设计工具，不是验证工具。
 
 ## 测试金字塔
 

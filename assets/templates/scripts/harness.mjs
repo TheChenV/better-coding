@@ -9,7 +9,7 @@
 // 子命令：
 //   node harness.mjs rules-stamp                      ← InstructionsLoaded 事件
 //   node harness.mjs heartbeat                        ← SessionStart 事件
-//   node harness.mjs hook <子命令>                     ← 11 个 hook（对照表见
+//   node harness.mjs hook <子命令>                     ← 12 个 hook（对照表见
 //                                                       .qoder/hooks/hook-registry.md，唯一事实源）
 //
 // 铁律：① 除明确标注"exit 2 阻断"的判向外，任何自身异常一律 exit 0（hook 故障绝不阻断用户交互）
@@ -166,6 +166,28 @@ function hookBlockDangerous(evt) {
       err(`[block-dangerous] 拦截危险命令（匹配模式 '${pattern}'）: ${command.slice(0, 200)}\n如需执行，请手动在终端中运行并向用户显式确认。`);
       return 2;
     }
+  }
+  return 0;
+}
+
+/* ==================== hook: constitution-guard（IP-2，宪法 C3）==================== */
+/* 拦 AI 直改宪法文件（校验器/台账/门禁定义/宪法/守卫/执行器），AI 只提 diff 走人审，防 evaluator tampering。
+ * 与 assets/kernel/constitution-guard.mjs 独立件同逻辑；经 harness.mjs 子命令接线，目标脚本已落盘，不撞 costBudget。 */
+const CONSTITUTION_BASENAMES = [
+  'harness-verify.mjs', 'harness-selftest.mjs', 'baseline.mjs', 'harness.mjs',
+  'migration-map.json', 'manifest.json', 'sdd-gates-checklist.md',
+  'constitution.md', 'constitution-guard.mjs', 'artifact-frontmatter.schema.yaml',
+];
+const CONSTITUTION_DIRS = ['assets/selftest/'];
+function hookConstitutionGuard(evt) {
+  const fp = String(evt.tool_input?.file_path || evt.tool_input?.path || '');
+  if (!fp) return 0;
+  const norm = fp.replace(/\\/g, '/');
+  const base = norm.split('/').pop();
+  const hit = CONSTITUTION_BASENAMES.includes(base) || CONSTITUTION_DIRS.some(d => norm.includes(d));
+  if (hit) {
+    err(`[constitution-guard] 拦截对宪法文件的直写: ${fp}\n宪法文件（校验器/台账/门禁/宪法/守卫/执行器）AI 只提 diff，须人审合并后生效。请产出修改提案（diff+理由+验证方式）交人类维护者审批。防 evaluator tampering。`);
+    return 2;
   }
   return 0;
 }
@@ -785,6 +807,7 @@ function hookAskCardGuard(evt) {
 const HOOKS = {
   'ask-card-guard': hookAskCardGuard,
   'block-dangerous': hookBlockDangerous,
+  'constitution-guard': hookConstitutionGuard,
   'pre-commit-lint': hookPreCommitLint,
   'pre-push-test': hookPrePushTest,
   'pre-merge-review': hookPreMergeReview,

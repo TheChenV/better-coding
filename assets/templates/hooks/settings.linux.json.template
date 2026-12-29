@@ -42,6 +42,13 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "_comment": "宪法守卫（IP-2，宪法 C3）：PreToolUse Write|Edit 拦 AI 直改宪法文件（校验器/台账/门禁/宪法/守卫/执行器），AI 只提 diff 走人审，防 evaluator tampering。经 harness.mjs 子命令，目标已落盘不撞 costBudget；hooks 计数 >= 容差。",
+        "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "command", "command": "node .qoder/scripts/harness.mjs hook constitution-guard", "timeout": 5 }
+        ]
       }
     ],
     "PostToolUse": [

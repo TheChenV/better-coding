@@ -5,6 +5,7 @@ description: 跨产物一致性检查（对齐 spec-kit /speckit.analyze）。�
 
 # 跨产物一致性检查（harness-analyze）
 
+> 来源：对齐 github/spec-kit@main templates/commands/analyze.md（main@571736d35db0）。
 > 对齐 spec-kit `/speckit.analyze`：在门禁/评审前对产物链做一次只读交叉核对，把不一致暴露出来。
 > 本 skill 只输出报告，**不修改任何文件、不阻断流程**；门禁是否放行由门禁清单（references/sdd-gates-checklist.md）决定，本检查仅作为辅助输入。
 

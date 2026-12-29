@@ -1,6 +1,6 @@
 ---
 name: create-proposal
-description: 环节 1 需求分析（SDD 起点）。可配置多专家并行协作 + 前沿式追问对齐需求后，产出统一 MRD + 按应用多份统一 PRD + Full-Stack 交互原型工程（引用模板、落盘 docs/prd/、产出自检）；追问优先选择卡交互（分批 ≤4 问，不可用时降级文本）。触发方式：/create-proposal（兼容 /propose）。定位：新需求轻量澄清；有代码库/文档基础需深度对齐请用 /precode-alignment。来源：对齐 mattpocock/skills grilling 前沿机制（设计树 + 前沿一轮问完 + 推荐答案）+ Superpowers brainstorming + Spec-Kit 需求规格 + AINative apex-sdd:explore 多专家并行多步骤。
+description: 环节 1 需求分析（SDD 起点）。可配置多专家并行协作 + 前沿式追问对齐需求后，产出统一 MRD + 按应用多份统一 PRD + Full-Stack 交互原型工程（引用模板、落盘 docs/prd/、产出自检）；追问优先选择卡交互（分批 ≤4 问，不可用时降级文本）。触发方式：/create-proposal（兼容 /propose）。定位：新需求轻量澄清；有代码库/文档基础需深度对齐请用 /precode-alignment。来源：对齐 mattpocock/skills grilling 前沿机制（设计树 + 前沿一轮问完 + 推荐答案）+ Superpowers brainstorming + Spec-Kit 需求规格 + 本库原创多专家并行编排（参考内部语料，公开不可核验；见 sources.lock.json#sources.ainative）。
 ---
 
 # 需求提案生成（环节 1：需求分析）

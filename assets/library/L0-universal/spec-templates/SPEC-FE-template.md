@@ -1,3 +1,14 @@
+---
+id: ""              # 如 SPEC-FE-{模块}-001
+kind: spec-fe
+status: draft
+version: 0.1.0
+owner: ""
+requires: []
+covers: []
+contracts: []
+source: ""
+---
 # SPEC-FE - 前端模块设计文档
 
 > **文档编号**: SPEC-FE-[项目编号]-[序号]
@@ -303,7 +314,7 @@ interface ComponentNameProps {
 | 网络断开 | 离线提示 | 全局Banner |
 
 ### 5.2 本模块独有交互约定
-<!-- 填写指引：仅本模块特有的交互决策（如跨页面状态传递、特殊手势、离线队列等）；通用约定不写 -->
+<!-- 填写指引：仅本模块特有的交互决策（如跨页面状态传递、特殊手势、离线队列等）；通用约定不写。需求性陈述遵循 EARS 五句式（与 PRD §3.2 同约定，机检 ears-lint.mjs） -->
 
 ---
 

@@ -1,0 +1,50 @@
+# Schema: artifact-frontmatter（IP-1）
+# 每份 SDD 交付物头部的机器可读"身份证"。graph-compile.mjs 据此编译实例级产物图。
+# role: reference-only（schema 定义，库级）；实例 frontmatter 写进各交付物头部。
+name: artifact-frontmatter
+version: "1.0"
+role: reference-only
+
+# 必填字段
+required:
+  id:          # 全局唯一标识，kebab-case 或编号（如 SPEC-BE-order-001）
+    type: string
+    unique: true
+  kind:        # 产物类型，枚举（对应 sdd-artifacts.yaml 的 artifact id）
+    type: enum
+    values: [mrd, prd, arch, spec-be, spec-fe, spec-api, spec-ddl, spec-test, spec-ui, tasks, code, test-report, deploy-record, iteration, change]
+  status:      # 状态机
+    type: enum
+    values: [draft, review, approved, superseded]
+  version:     # semver
+    type: string
+    pattern: '^\d+\.\d+\.\d+$'
+  source:      # 出处（P4 禁编造）
+    type: string
+
+# 可选字段
+optional:
+  owner:       { type: string }
+  requires:    { type: list, of: id }      # 上游产物 id
+  unlocks:     { type: list, of: id }      # 下游产物 id（可由 schema 推导，冗余须对账）
+  covers:      { type: list, of: req-id }  # 覆盖的需求/成功指标编号（FR-### / SC-###）
+  contracts:   { type: list, of: ref }     # 契约引用（SPEC-API-xxx#version）
+  tests:       { type: list, of: ref }     # 测试引用
+  superseded_by: { type: string, nullable: true }
+  # PRD 专用：声明本应用的需求与成功指标编号，供 covers 对账
+  requirements: { type: list, of: req-id }
+  outcomes:     { type: list, of: req-id }
+
+# 图校验规则（graph-compile --check 兑现）
+rules:
+  - id_unique: 所有节点 id 唯一
+  - requires_exist: requires 引用的 id 必须在图中存在
+  - acyclic: requires 依赖图无环（拓扑排序可完成）
+  - covers_declared: covers 引用的 FR/SC 编号必须被某 PRD 的 requirements/outcomes 声明
+  - status_valid: status ∈ 枚举
+  - version_semver: version 合 semver
+
+# 就绪计算（kernel next 消费）
+ready: >
+  最早一个 status≠approved 且 requires 全部 approved 的节点；
+  按 kind 的 schema 顺序（sdd-artifacts.yaml） tie-break。

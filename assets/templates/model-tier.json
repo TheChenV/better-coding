@@ -1,0 +1,28 @@
+{
+  "_comment": "模型代际分档配置（IP-8）。金发姑娘区间随模型能力移动：强模型少脚手架，弱模型多扶手。装配时按项目模型选档，写入 profile.modelTier。",
+  "tiers": {
+    "lite": {
+      "for": "强模型（最新代际）",
+      "alwaysOnRulesMax": 3,
+      "manualRender": "主干-only（6 主干，可选门按需）",
+      "fixedSubagentDelegation": false,
+      "note": "Unhobbling 实证：强制委派 +55% 成本、强制每步复查 +89%；强模型免固定脚手架"
+    },
+    "standard": {
+      "for": "中等模型",
+      "alwaysOnRulesMax": 5,
+      "manualRender": "主干+常用可选门",
+      "fixedSubagentDelegation": false,
+      "note": "默认档"
+    },
+    "full": {
+      "for": "弱模型/高合规场景",
+      "alwaysOnRulesMax": 8,
+      "manualRender": "全 22 步骤",
+      "fixedSubagentDelegation": true,
+      "note": "完整脚手架；合规敏感域强制 full"
+    }
+  },
+  "default": "standard",
+  "override": "合规敏感（--compliance）强制 full；用户可显式选档"
+}

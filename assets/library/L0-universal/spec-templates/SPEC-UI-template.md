@@ -1,3 +1,13 @@
+---
+id: ""              # 如 SPEC-UI-{模块}
+kind: spec-ui
+status: draft
+version: 0.1.0
+owner: ""
+requires: []
+covers: []
+source: ""
+---
 # SPEC-UI 规范文档
 
 > **文档编号**: SPEC-UI-[项目编号]-[序号]

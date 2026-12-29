@@ -1,6 +1,6 @@
 ---
 name: branch-workflow
-description: Git分支工作流。标准化分支策略、提交规范、合并流程与合并冲突逐 hunk 处置。触发方式：/branch-workflow（兼容别名 /git-commit-all：一键全量提交快捷路径，原同名 command 已废弃并入本 skill；兼容别名 /merge-conflicts：merge/rebase/cherry-pick 冲突处置纪律，原同名 skill 已并入本 skill 的 Step 4a）。来源：Harness component library + mattpocock resolving-merge-conflicts。与 Qoder 内置 using-git-worktrees/finishing-a-development-branch 的差异：完整分支生命周期（建→提交→rebase→PR→squash→清理）+ 并集优先的冲突判定。
+description: Git分支工作流。标准化分支策略、提交规范、合并流程与合并冲突逐 hunk 处置。触发方式：/branch-workflow（兼容别名 /git-commit-all：一键全量提交快捷路径，原同名 command 已废弃并入本 skill；兼容别名 /merge-conflicts：merge/rebase/cherry-pick 冲突处置纪律，原同名 skill 已并入本 skill 的 Step 4a）。来源：Harness component library + mattpocock/skills docs/engineering/resolving-merge-conflicts.md（文档参考，非 skill）。与 superpowers 社区 skill using-git-worktrees/finishing-a-development-branch（非 Qoder 内置）的差异：完整分支生命周期（建→提交→rebase→PR→squash→清理）+ 并集优先的冲突判定。
 ---
 
 

@@ -576,6 +576,15 @@ const RULE_EXTS = (manifest && manifest.rulesExtensions) || ['.md', '.mdc'];
   const archExists = listFiles(archDir).some(f => /^ARCH/i.test(f));
   let pass = true, detail = 'OK';
   if (archExists) {
+    const archifyHtml = path.join(docsDir, 'architecture.html');
+    if (isFile(archifyHtml)) {
+      /* 提案 4（v9.13.0）：archify 接管架构拓扑，以新鲜度补偿（不早于最新 ARCH）；自建面板拓扑检查退役。 */
+      const archFiles = listFiles(archDir).filter(f => /^ARCH/i.test(f));
+      const archMtime = Math.max(...archFiles.map(f => fs.statSync(path.join(archDir, f)).mtimeMs));
+      const htmlMtime = fs.statSync(archifyHtml).mtimeMs;
+      if (htmlMtime >= archMtime) { detail = 'archify 接管架构拓扑且新鲜（architecture.html 不早于最新 ARCH）；自建面板拓扑检查退役'; }
+      else { pass = false; detail = 'archify architecture.html 早于最新 ARCH（拓扑滞后）——重跑 kernel visualize 再生'; }
+    } else {
     const panel = readPanel();
     if (panel === null) {
       pass = false; detail = `docs/arch/ 已有 ARCH 文档但可视化面板缺失（期望路径：${panelPath}）`;
@@ -598,6 +607,7 @@ const RULE_EXTS = (manifest && manifest.rulesExtensions) || ['.md', '.mdc'];
         detail = `docs/arch/ 已有 ARCH 文档，但面板 DIAGRAMS 仍含 ${placeholderHits} 处"示意"占位标记（共 ${edgeCount} 条连线）`
           + '——占位图不算已推导拓扑，须按 ARCH 重推三段图（执行 /live-refresh 或 3 步同步）';
       } else { detail = `ARCH 已产出且 HTML 面板拓扑含 ${edgeCount} 条连线（无"示意"占位残留）`; }
+    }
     }
   }
   checkRow('panel_topo_lag', pass, detail);
@@ -1533,6 +1543,11 @@ const STEP_BODIES = new Map();
 
 /* V9 面板必须真的选中已打包的 ELK：Mermaid 11 的 flowchart.layout 静默无效，只有顶层 layout 生效 */
 {
+  const archifyHtml = path.join(docsDir, 'architecture.html');
+  if (isFile(archifyHtml)) {
+    /* 提案 4（v9.13.0）：archify 接管可视化布局，自建面板 ELK 检查退役；archify 自包含由 architecture_visual_valid 验。 */
+    checkRow('panel_elk_layout', true, 'SKIP: archify 接管可视化布局（docs/architecture.html 在场）；自建面板 ELK 检查退役');
+  } else {
   const panel = readPanel();
   if (panel === null) { checkRow('panel_elk_layout', false, `面板文件缺失（${panelPath}）`); }
   else {
@@ -1546,6 +1561,7 @@ const STEP_BODIES = new Map();
       checkRow('panel_elk_layout', topLevel && !dagreKeys && !fenceTrick,
         `顶层 layout:elk=${topLevel} dagreOnlyKeys=${dagreKeys} fenceInitTrick=${fenceTrick}`);
     }
+  }
   }
 }
 
@@ -1894,6 +1910,50 @@ const stampRemedy = (ev, aliveElsewhere) => aliveElsewhere
     : `两种安装形态都读不到 ${rel.join('/')}（项目级与用户级候选均缺失）→ /harness-next 的 artifact 判定会静默失效`);
 }
 
+/* ==================== IP-1/IP-3 产物图与宪法判据（接线 graph-compile / constitution-check）====================
+ * 增量加严，不削弱现有判据。图/宪法校验器未随库在场时 SKIP（未验证≠已通过）。
+ * 输出单行格式契约不变（stop-verify 按行解析）。新判据已归入 AUDIENCE.library。 */
+{
+  const projRoot = path.resolve(qoderDir, '..');
+  const gc = firstExisting('assets/kernel/graph-compile.mjs');
+  if (!gc) {
+    checkRow('graph_schema_valid', true, 'SKIP: graph-compile.mjs 未随库在场（未验证≠已通过）');
+    checkRow('traceability_integrity', true, 'SKIP: graph-compile.mjs 未在场（未验证≠已通过）');
+  } else {
+    const r = cp.spawnSync(process.execPath, [gc, '--project-root', projRoot, '--check'], { encoding: 'utf8', timeout: 30000 });
+    const ok = r.status === 0;
+    const firstLine = (r.stdout || '').trim().split('\n')[0] || `exit=${r.status}`;
+    checkRow('graph_schema_valid', ok, ok ? firstLine : `图校验失败: ${(r.stdout || '').trim().split('\n').slice(0, 2).join(' ').slice(0, 120)}`);
+    checkRow('traceability_integrity', ok, ok ? '追溯编号/依赖无环经 graph-compile --check 校验（covers 断链/成环即红）' : '追溯断链或依赖成环（详见 graph_schema_valid）');
+  }
+}
+{
+  const cc = firstExisting('assets/kernel/constitution-check.mjs');
+  const constFile = firstExisting('assets/templates/constitution.md');
+  if (!cc || !constFile) {
+    checkRow('constitution_parity', true, 'SKIP: 宪法或对其校验器未在场（未验证≠已通过）');
+  } else {
+    const r = cp.spawnSync(process.execPath, [cc, '--file', constFile], { encoding: 'utf8', timeout: 30000 });
+    checkRow('constitution_parity', r.status === 0, (r.stdout || '').trim().split('\n')[0] || `exit=${r.status}`);
+  }
+}
+/* IP-6 archify 可视化验证（提案 4 安全前提：先强化 archify 路径安全网）。
+ * docs/architecture.html 在场时验自包含+非平凡；缺席 SKIP（未验证≠已通过）。增量加严。 */
+{
+  const archHtml = path.join(qoderDir, '..', 'docs', 'architecture.html');
+  if (!isFile(archHtml)) {
+    checkRow('architecture_visual_valid', true, 'SKIP: docs/architecture.html 未产出（archify 未运行或后端无架构图；未验证≠已通过）');
+  } else {
+    const html = readText(archHtml);
+    const bytes = Buffer.byteLength(html, 'utf8');
+    const external = /<(script|link|img)\b[^>]*\b(src|href)\s*=\s*["']https?:\/\//i.test(html);
+    const ok = bytes > 10000 && !external;
+    checkRow('architecture_visual_valid', ok, ok
+      ? `archify 架构图自包含 ${bytes}B 零外部引用`
+      : `架构图${bytes <= 10000 ? ' 过小(<10KB)' : ''}${external ? ' 含外部 http 引用(非自包含)' : ''}`);
+  }
+}
+
 /* V22 契约漂移门禁资产在场（Task 6.1）
    环节 3 末登记契约、环节 6 联调前校验漂移，两步都靠 `.qoder/scripts/contract-drift.mjs` 这一条机械出口
    （breaking_drift → 退出码 1）。脚本或 deps 模板没落盘时，这两步会静默退化成"AI 自己说一致"——
@@ -2148,6 +2208,85 @@ const stampRemedy = (ev, aliveElsewhere) => aliveElsewhere
       : `台账映射对账 7 维一致（finalCounts 短键 ↔ componentCounts.L0_*）；面板自验字面量含 V8 的文档 ${hasV8 ? '已同步' : '不适用（脚本无 V8）'}；${pinNote}`);
 }
 
+/* ==================== v9.13.1：平台事实新鲜度与跨形态限额 ====================
+ * platform_profile_fresh：platform-profile 必须有「复核日期：YYYY-MM-DD」且距今 ≤180 天，
+ *   防平台事实快照再次无声过期（平台升级后跑 capability-probe --compare 复核并更新日期）。
+ * platform_limits：对齐 CLI 1.1.106（2026-12-04）最严限额——rules 单文件 8KiB / always_on 合计 16KiB /
+ *   根 AGENTS.md 24KiB；桌面 App 无硬上限，但跨形态部署必须按 CLI 限额写，超限会被 CLI 截断即静默丢规则。 */
+{
+  const profPath = firstExisting('assets/library/L0-universal/skills/platform-profile/SKILL.md');
+  if (!profPath) {
+    checkRow('platform_profile_fresh', false, 'platform-profile 事实源未找到（检查 skill 安装完整性）');
+  } else {
+    const txt = readText(profPath) || '';
+    const m = txt.match(/复核日期[:：]\s*(\d{4}-\d{2}-\d{2})/);
+    if (!m) {
+      checkRow('platform_profile_fresh', false, 'platform-profile 缺「复核日期：YYYY-MM-DD」标记（平台事实新鲜度无从判定）');
+    } else {
+      const t = Date.parse(m[1] + 'T00:00:00Z');
+      const days = Number.isNaN(t) ? NaN : Math.floor((Date.now() - t) / 86400000);
+      const ok = Number.isFinite(days) && days <= 180 && days >= -1;
+      checkRow('platform_profile_fresh', ok, Number.isNaN(days)
+        ? `复核日期无法解析: ${m[1]}`
+        : ok
+          ? `复核日期=${m[1]}（距今 ${days} 天，阈值 ≤180 天；形态×能力矩阵在位=${/能力矩阵/.test(txt) ? '是' : '否'}）`
+          : `复核日期=${m[1]} 已过期（距今 ${days} 天 > 180）——重跑 capability-probe 复核 platform-profile 并更新日期`);
+    }
+  }
+}
+{
+  if (!isDir(rulesDir)) {
+    checkRow('platform_limits', true, '无 .qoder/rules，跳过');
+  } else {
+    const RULE_MAX = 8 * 1024, RULE_TOTAL_MAX = 16 * 1024, AGENTS_MAX = 24 * 1024;
+    const files = listFiles(rulesDir).filter(f => RULE_EXTS.includes(path.extname(f)));
+    let alwaysTotal = 0, maxSize = 0, maxName = '-', bad = [];
+    for (const f of files) {
+      const fp = path.join(rulesDir, f);
+      let sz = 0; try { sz = fs.statSync(fp).size; } catch { }
+      if (sz > maxSize) { maxSize = sz; maxName = f; }
+      if (sz > RULE_MAX) bad.push(`${f} ${sz}B>${RULE_MAX}B`);
+      const raw = readText(fp);
+      if (raw !== null && /trigger:\s*always_on/.test(raw)) alwaysTotal += sz;
+    }
+    if (alwaysTotal > RULE_TOTAL_MAX) bad.push(`always_on 合计 ${alwaysTotal}B>${RULE_TOTAL_MAX}B`);
+    const agentsPath = path.join(projectRoot, 'AGENTS.md');
+    let agentsNote = 'AGENTS.md 缺失（另由 agents_fields 判）';
+    if (isFile(agentsPath)) {
+      const asz = fs.statSync(agentsPath).size;
+      if (asz > AGENTS_MAX) bad.push(`AGENTS.md ${asz}B>${AGENTS_MAX}B`);
+      agentsNote = `AGENTS.md ${asz}B（≤${AGENTS_MAX}B）`;
+    }
+    checkRow('platform_limits', bad.length === 0, bad.length
+      ? `超 CLI 1.1.106 限额（rules 8KiB/16KiB、AGENTS.md 24KiB）：${bad.join(' | ')}`
+      : `rules ${files.length} 个，最大 ${maxName} ${maxSize}B（≤${RULE_MAX}B）｜always_on 合计 ${alwaysTotal}B（≤${RULE_TOTAL_MAX}B）｜${agentsNote}`);
+  }
+}
+
+/* ==================== v9.14.0：来源锁与 ui-ux 数据台账判据 ====================
+ * source_provenance_valid：sources.lock.json 结构/新鲜度(≤180天)/覆盖（rules 17 + skills 26 + archify 依赖）对账。
+ * uiux_dataset_parity：ui-ux-pro-max 磁盘文件 ↔ absorbedFiles ↔ manifest.absorbedFrom 一致；verification 统计与 CSV 实际行数/栈数/Status 分布一致；upstreamCommit 与 sources.lock 一致。
+ * 两条判据均调用 assets/kernel/source-audit.mjs（离线、零依赖），避免逻辑双实现；失败记 FAIL 不 SKIP。 */
+{
+  const auditPath = firstExisting('assets/kernel/source-audit.mjs');
+  if (!auditPath) {
+    checkRow('source_provenance_valid', false, 'source-audit.mjs 未找到（检查 skill 安装完整性）');
+    checkRow('uiux_dataset_parity', false, 'source-audit.mjs 未找到（检查 skill 安装完整性）');
+  } else {
+    const rootDir = path.resolve(path.dirname(auditPath), '..', '..');
+    const runAudit = section => cp.spawnSync(process.execPath, [auditPath, '--check', '--section', section, '--skill-root', rootDir], { encoding: 'utf8', timeout: 30000 });
+    const fmt = (r, name) => {
+      const out = ((r.stdout || '') + '\n' + (r.stderr || '')).trim().split('\n').filter(Boolean);
+      const head = out.find(l => l.startsWith('[source-audit]')) || out[0] || `exit=${r.status}`;
+      return r.status === 0 ? head : (head + (out.length > 1 ? '｜' + out.slice(1, 3).join(' ') : ''));
+    };
+    const rp = runAudit('provenance');
+    checkRow('source_provenance_valid', rp.status === 0, fmt(rp, 'provenance'));
+    const ru = runAudit('uiux');
+    checkRow('uiux_dataset_parity', ru.status === 0, fmt(ru, 'uiux'));
+  }
+}
+
 /* ==================== 输出汇总 ==================== */
 /* v9.3.0 S7：呈现分层 —— 一条判据都不跳，只把"给谁看"分开。
  * 实测全跑 278ms，砍判据是白亏；--fast 也明确不跳任何判据，该诚实在此延续。
@@ -2163,11 +2302,12 @@ const AUDIENCE = {
     'prompt_length_bounds', 'prompt_person_view', 'manual_size_budget', 'preview_self_contained', 'prototype_visual_floor',
     /* 🔴 P2-4：这两条一直在跑却从未归组，触发时会掉进"未归类判据"点名里——
      * 归组漏了 = --brief 下它被静默藏进折叠组而没人看见。两者判的都是**交付物**（手册主表 / Markdown 转义）。 */
-    'stage_main_rows', 'md_escape_hazard'],
+    'stage_main_rows', 'md_escape_hazard', 'architecture_visual_valid'],
   library: ['migration_map', 'report_reason_coverage', 'frontmatter_valid', 'rules_extension', 'rules_trigger', 'tool_names', 'hook_stubs',
     'panel_elk_layout', 'skill_dirname_match', 'ask_card_contract', 'rule_merge_parity', 'version_single_source',
     'artifact_schema_resolvable', 'contract_drift_assets', 'always_on_budget', 'retired_component_residue',
-    'literal_single_source', 'verify_duration'],
+    'literal_single_source', 'verify_duration', 'graph_schema_valid', 'traceability_integrity', 'constitution_parity',
+    'platform_profile_fresh', 'platform_limits', 'source_provenance_valid', 'uiux_dataset_parity'],
 };
 const nameOf = r => (String(r).match(/^  - ([a-z_0-9]+)/) || [])[1] || '';
 const groupOf = n => AUDIENCE.project.includes(n) ? 'project' : AUDIENCE.artifact.includes(n) ? 'artifact' : 'library';

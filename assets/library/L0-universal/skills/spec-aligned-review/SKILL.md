@@ -1,6 +1,6 @@
 ---
 name: spec-aligned-review
-description: 双轴代码审查（标准轴+规格轴），输出结构化分级报告。触发方式：/spec-aligned-review（兼容别名 /security-review：规格轴「声明的安全需求是否逐条落地」+ 三层边界防护，原同名 skill 已并入本 skill；机器可判的 OWASP 逐项/密钥泄露/依赖 CVE 审计改用内置 security-scan）。来源：融合 Addy Osmani agent-skills + Matt Pocock code-review + Superpowers requesting-code-review 实战精华。与 Qoder 内置 CodeReview/requesting-code-review 的差异：规格轴（Spec/PRD/ARCH 对齐审查）。
+description: 双轴代码审查（标准轴+规格轴），输出结构化分级报告。触发方式：/spec-aligned-review（兼容别名 /security-review：规格轴「声明的安全需求是否逐条落地」+ 三层边界防护，原同名 skill 已并入本 skill；机器可判的 OWASP 逐项/密钥泄露/依赖 CVE 审计改用内置 security-scan）。来源：融合 Addy Osmani agent-skills（code-review-and-quality 等）+ Matt Pocock code-review + Superpowers requesting-code-review 实战精华。与 Qoder 内置 CodeReview/requesting-code-review 的差异：规格轴（Spec/PRD/ARCH 对齐审查）。
 ---
 
 # 双轴代码审查

@@ -1,3 +1,13 @@
+---
+id: ""              # 填全局唯一 id（如 MRD-{项目代号}）；空=待登记，产物图跳过
+kind: mrd
+status: draft
+version: 0.1.0
+owner: ""
+requires: []
+covers: []
+source: ""          # 出处（P4 禁编造）
+---
 # MRD - 市场需求文档
 
 > **文档编号**: MRD-[项目编号]-[序号]

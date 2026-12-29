@@ -2,8 +2,17 @@
   "kind": "absorption-provenance",
   "upstream": "nextlevelbuilder/ui-ux-pro-max-skill",
   "upstreamHomepage": "https://uupm.cc",
-  "upstreamVersion": "2.13.0",
+  "upstreamVersion": "2.15.0",
   "absorbedAt": "2026-09-08",
+  "upstreamReview": {
+    "branch": "main",
+    "commit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+    "baseTag": "v2.15.0",
+    "reviewedAt": "2026-12-29",
+    "result": "对齐上游 main@336a501baf（2026-12-27；最新 release 仍为 v2.15.0，main 领先该 tag 207 commits）：合入 20 个差异逐字文件与 2 个新增文件（data/stacks/pyside6-qss.csv、scripts/preview.py）；继续排除 tests 与大体积字体/许可/图标快照；数据统计已随 main 更新。",
+    "diffFiles": 20,
+    "addedFiles": 2
+  },
   "absorbedFromPath": ".claude/skills/ui-ux-pro-max",
   "license": {
     "code": "MIT (upstream LICENSE, © NextLevelBuilder) — applies to scripts/ and SKILL.md prose",
@@ -37,6 +46,7 @@
     "data/stacks/nextjs.csv",
     "data/stacks/nuxt-ui.csv",
     "data/stacks/nuxtjs.csv",
+    "data/stacks/pyside6-qss.csv",
     "data/stacks/react-native.csv",
     "data/stacks/react.csv",
     "data/stacks/shadcn.csv",
@@ -56,31 +66,32 @@
     "references/quick-reference.md",
     "scripts/core.py",
     "scripts/design_system.py",
+    "scripts/preview.py",
     "scripts/reasoning_contract.py",
     "scripts/search.py",
     "scripts/validate_data.py"
   ],
-  "absorbedFilesNote": "48 条 = 44 上游逐字 + 2 本地派生 + 1 本地改编 + 1 本地撰写。逐类：① 44 上游逐字 = data/ 顶层 14 个上游文件（含 catalog-summary.json 与**上游自带的 data/data-provenance.json 数据时效台账**，该件是上游原文件、逐字在场，与 SKILL 根下这份本地台账是两个不同文件，别混）+ data/stacks/ 22 个栈表 + references/ 2 个 + scripts/ 5 个 + 根级 LICENSE 1 个（上游 MIT 正文逐字，v9.12.0 补齐，`cmp` 实测与上游字节全等）。② 2 本地派生 = data/google-fonts-top60.csv + data/font-licenses-top60.csv（后者 v9.12.0 新增，从上游 google-font-licenses.json 裁出随库 60 族的「族名→许可类型」映射；实测分布 OFL 58 / APACHE2 1 / UFL 1）。③ 1 本地改编 = SKILL.md。④ 1 本地撰写 = NOTICE（v9.12.0 新增，本地改编范围与许可提示，非上游内容）。🔴 **本文件自身（skill 根下的 data-provenance.json）刻意不在列表内**——它是本地台账不是吸收件；故本目录磁盘实数 49 = 列表 48 + 本文件 1，这一格差是设计而非漏账。计数纪律：新增/删除本 skill 目录下任何分发件，必须同批改三处——本列表、`manifest.absorbedFrom['ui-ux-pro-max'].absorbedFiles`、本条算式；两处列表长度不等即台账脱账（v9.12.0 全局 review 抓到自己踩过一次：加了 LICENSE/NOTICE/font-licenses 三件却没登记，两处台账停在 45 而列表实数应为 48）。",
+  "absorbedFilesNote": "50 条 = 46 上游逐字 + 2 本地派生 + 1 本地改编 + 1 本地撰写。逐类：① 46 上游逐字 = data/ 顶层 14 个上游文件（含 catalog-summary.json 与上游自带的 data/data-provenance.json 数据时效台账）+ data/stacks/ 23 个栈表 + references/ 2 个 + scripts/ 6 个（core.py / design_system.py / preview.py / reasoning_contract.py / search.py / validate_data.py）+ 根级 LICENSE 1 个（上游 MIT 正文逐字）。② 2 本地派生 = data/google-fonts-top60.csv + data/font-licenses-top60.csv（从上游 google-fonts.csv / google-font-licenses.json 按热度 rank 前 60 族裁出）。③ 1 本地改编 = SKILL.md。④ 1 本地撰写 = NOTICE。🔴 本文件自身（skill 根下的 data-provenance.json）刻意不在列表内——它是本地台账不是吸收件；故本目录磁盘实数 51 = 列表 50 + 本文件 1。计数纪律：新增/删除本 skill 目录下任何分发件，必须同批改三处——本列表、manifest.absorbedFrom['ui-ux-pro-max'].absorbedFiles、本条算式。",
   "localMods": [
     {
       "path": "SKILL.md",
-      "change": "上游 215 行改编为 209 行：frontmatter 收敛为本库白名单键（name/description/allowed-tools）、脚本调用路径改为 skill 自身目录占位符、新增 Python 解释器实测事实与「降级直读 CSV」规则、新增 google-fonts 裁剪说明、新增与内置 ui-ux-pro-max-design 的分工、新增字体商用许可提醒。"
+      "change": "上游 main@336a501 SKILL.md（245 行）改编为 231 行：frontmatter 收敛为本库白名单键（name/description/allowed-tools）、脚本调用路径改为 skill 自身目录占位符、新增 Python 解释器实测事实与「降级直读 CSV」规则、保留 google-fonts 裁剪说明、保留与内置 ui-ux-pro-max-design 的分工、保留字体商用许可提醒；同步 main 新增 CLI 参数（--rtl/--preview/--tokens 等）与 23 栈数据集统计。"
     },
     {
       "path": "data/google-fonts-top60.csv",
-      "change": "本地派生件：上游 google-fonts.csv 的热度切片——按第 10 列 Popularity Rank 升序取前 60 个字体族（Roboto rank 2 … Smooch Sans rank 37），1934 数据行裁剪为 60。⚠️ v9.12.0 校正：本条旧版写「按上游文件顺序 = 字母序 ABeeZee…Alumni Sans SC，非热度排序」，描述的是首版脚本的取样 bug（已在 fontSliceRule 记为「已修正」），此处当时未跟着改，与 fontSliceRule 互斥。"
+      "change": "本地派生件：上游 google-fonts.csv 的热度切片——按第 10 列 Popularity Rank 升序取前 60 个字体族，1934 数据行裁剪为 60。2026-12-29 复核 main：前 60 顺序与本文件完全一致，无需重裁。"
     },
     {
       "path": "scripts/",
-      "change": "逐字保留上游 Python 实现（core.py / design_system.py / reasoning_contract.py / search.py / validate_data.py），未改写为 Node：单文件最大 70937 字节且含 BM25 打分与设计系统聚合规则，等价重写不属「trivial」。本库不新增 PowerShell/shell 孪生：上游 scripts/ 内本就没有 .ps1/.sh，故无孪生被带进来。"
+      "change": "逐字保留上游 main@336a501 Python 实现（core.py / design_system.py / preview.py / reasoning_contract.py / search.py / validate_data.py；最大单文件 design_system.py 97735 字节），未改写为 Node。本库不新增 PowerShell/shell 孪生。preview.py 为 main 新增，被 design_system.py 的 --preview 路径懒加载，必须随库分发。"
     },
     {
       "path": "scripts/tests/",
-      "change": "删除（见 excludedFiles）。"
+      "change": "删除（见 excludedFiles；上游 main 共 31 个 test_*.py 与 13 个 fixtures 文件）。"
     },
     {
       "path": "data/catalog-summary.json",
-      "change": "未改动，但其内记录的 sha256 是上游整包快照指纹；裁剪 google-fonts.csv 后不再自洽，不得用于校验。"
+      "change": "随 main 更新（未本地改写）；其内记录的 sha256 是上游整包快照指纹，裁剪 google-fonts.csv 后不再自洽，不得用于校验。"
     }
   ],
   "excludedFiles": [
@@ -100,12 +111,12 @@
       "reason": "824KB 上游图标包全量快照，检索路径不需要（图标候选走 data/icons.csv 的 105 条 curated）。"
     },
     {
-      "path": "scripts/tests/ (13 个 test_*.py)",
+      "path": "scripts/tests/ (31 个 test_*.py)",
       "reason": "上游 CI 测试件，本库无 pytest 运行入口，随库分发只增加体积与维护面。"
     },
     {
-      "path": "scripts/tests/fixtures/ (relevance-baseline.json / relevance-cases.json / relevance-thresholds.json)",
-      "reason": "测试夹具，只服务于被删除的 test_catalog_refresh.py 与 test_relevance_evaluator.py。"
+      "path": "scripts/tests/fixtures/ (13 个 fixture 文件)",
+      "reason": "测试夹具（relevance-baseline/cases/thresholds 与 catalogs 等），只服务于被删除的上游 tests。"
     },
     {
       "path": "scripts/tests/fixtures/catalogs/ (10 个 *.json/*.csv)",
@@ -177,21 +188,27 @@
     }
   ],
   "verification": {
-    "dataTopLevelFiles": 15,
+    "dataTopLevelFiles": 16,
     "dataTopLevelFilesFromUpstreamVerbatim": 14,
     "dataTopLevelLocalDerivativeFiles": [
-      "data/google-fonts-top60.csv"
+      "data/google-fonts-top60.csv",
+      "data/font-licenses-top60.csv"
     ],
-    "dataTopLevelEntriesIncludingStacksDir": 16,
-    "dataStacksCount": 22,
+    "dataTopLevelEntriesIncludingStacksDir": 17,
+    "dataStacksCount": 23,
     "csvDataRows": {
-      "styles.csv": 88,
-      "colors.csv": 192,
+      "styles.csv": 89,
+      "colors.csv": 194,
       "typography.csv": 74,
-      "charts.csv": 25
+      "charts.csv": 25,
+      "ux-guidelines.csv": 141,
+      "icons.csv": 105,
+      "motion.csv": 20,
+      "products.csv": 194,
+      "ui-reasoning.csv": 194
     },
     "stylesStatusBreakdown": {
-      "active": 50,
+      "active": 51,
       "supplemental": 29,
       "deprecated": 9
     },
@@ -200,6 +217,10 @@
       "--domain google-fonts 返回 File not found（预期行为，改直读 data/google-fonts-top60.csv）"
     ]
   },
-  "notes": "字体二进制已全部丢弃（上游 ui-styling/canvas-fonts 的 54 个 .ttf 未进入本库，任何 .woff/.otf/.eot 亦未进入）。本库只保留字体族名与 Google Fonts URL 等文本元数据；这些字体族多数是 OFL、部分是 Apache-2.0，许可证按族而异且未随库分发，因此**商用前必须逐族核对字体许可证**（SKILL.md 已写为硬提醒）。上游代码侧为 MIT，署名与许可见本文件 license 与 upstream 字段。吸收时点 2026-09-08，上游版本 2.13.0。",
-  "fontSliceRule": "按第 10 列 Popularity Rank 升序取前 60；rank 缺失/非数字排最后。首版误按文件行序（=字母序）取前 60 行，等于随机取样，已修正"
+  "notes": "字体二进制已全部丢弃（上游 ui-styling/canvas-fonts 的 54 个 .ttf 未进入本库，任何 .woff/.otf/.eot 亦未进入）。本库只保留字体族名与 Google Fonts URL 等文本元数据；这些字体族多数是 OFL、部分是 Apache-2.0，许可证按族而异且未随库分发，因此**商用前必须逐族核对字体许可证**（SKILL.md 已写为硬提醒）。上游代码侧为 MIT，署名与许可见本文件 license 与 upstream 字段。初版吸收 2026-09-08（上游 2.13.0）；2026-12-29 对齐 main@336a501baf（基准 release v2.15.0）。",
+  "fontSliceRule": "按第 10 列 Popularity Rank 升序取前 60；rank 缺失/非数字排最后。首版误按文件行序（=字母序）取前 60 行，等于随机取样，已修正",
+  "upstreamCommit": "336a501bafa5d34c3d91f39b45d35636d410252b",
+  "upstreamBranch": "main",
+  "upstreamReviewedAt": "2026-12-29",
+  "updatedAt": "2026-12-29"
 }

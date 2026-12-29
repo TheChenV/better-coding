@@ -1,3 +1,13 @@
+---
+id: ""              # 如 ARCH-{项目代号}
+kind: arch
+status: draft
+version: 0.1.0
+owner: ""
+requires: []        # 上游 PRD id
+covers: []
+source: ""
+---
 # {系统名称} 架构设计文档 (Architecture Design Document)
 
 > **版本**: v1.0.0 | **日期**: YYYY-MM-DD | **状态**: 草稿 / 评审中 / 已冻结（三值由该步自检清单驱动：清单全过即写"已冻结"，由产出方落盘时直接写，不等用户口令）

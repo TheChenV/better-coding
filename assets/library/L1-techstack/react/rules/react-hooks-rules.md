@@ -1,5 +1,5 @@
 ---
-description: React Hooks使用规范 - 详见正文
+description: React Hooks使用规范 - 仅顶层调用、自定义 Hook 以 use 开头、useEffect 依赖完整并清理副作用、禁止滥用 useMemo/useCallback 与跳过依赖检查
 trigger: glob
 glob: **/*.tsx, **/*.jsx
 ---
