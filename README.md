@@ -186,6 +186,9 @@ node .qoder/scripts/harness-verify.mjs
 **怎么更新到新版本？**
 把 `.qoder/skills/better-coding/` 更新为最新版后，在项目里执行 `/harness-upgrade`（或说“升级 Harness 组件”），按提示确认即可。
 
+**对话会被记录到哪里？**
+初始化后，每次对话结束会自动在 `.qoder/logs/conversation/` 生成一份可读的对话记录（默认记录用户/助手文字与工具操作摘要，不记录思考过程），保留 30 天后自动清理。记录会尽量遮蔽常见密钥，但不能保证识别所有敏感信息，请不要把密码或密钥写进对话。想关闭时，可设置环境变量 `CONVERSATION_LOG=off`，或在 `.qoder/settings.json` 中删除 `conversation-log` 的两条命令。`.qoder/logs/` 已在 `.gitignore` 模板中忽略，不会被提交。
+
 **想了解或修改框架本身？**
 请看 [CONTRIBUTING.md](CONTRIBUTING.md)。版本号以 `manifest.json#version` 为唯一事实源，升级记录在 `migration-map.json`。
 

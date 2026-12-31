@@ -2,7 +2,7 @@
 # 来源：密钥六项逐字对齐 assets/library/L0-universal/rules/code-security-basics.md『.gitignore 必须包含』；
 # harness 瞬态段是本库自己的产物，只有本库知道自己该忽略什么。
 # ⚠️ 不忽略 docs/PROJECT-LIVE.html：它是交付物要留历史，diff 噪声已由 .gitattributes 的
-#    `-diff binary linguist-generated` 处理（见 README 库维护约定）。
+#    `-diff binary linguist-generated` 处理（见 CONTRIBUTING 库维护约定）。
 
 # —— 密钥与凭据（缺一项即 P0）——
 .env

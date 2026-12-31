@@ -9,7 +9,7 @@ description: >-
   初始化 Harness, 搭建项目框架, 装配组件, 技术栈变了, 升级 Harness 组件, 刷新项目状态,
   /harness-assemble, /harness-upgrade, /harness-next, /live-refresh.
 metadata:
-  version: "9.14.0"   # 人读装饰：Qoder 不解析 metadata，版本唯一事实源 = manifest.json
+  version: "9.15.1"   # 人读装饰：Qoder 不解析 metadata，版本唯一事实源 = manifest.json
   author: "Harness 组件库"
   tags:
     - harness
@@ -26,6 +26,7 @@ metadata:
 - **阶段 A（初始化）**：零信息依赖，落盘 `.qoder/` 通用骨架（含领域词汇本 + 提示词手册骨架库）+ `docs/PROJECT-LIVE.md` 指导中心（提示词手册 + 进度表 + 项目概况，3 分区）+ `docs/项目交接.md` 交接面 + `docs/PROJECT-LIVE.html` 可视化面板 + **自维护种子**
 - **阶段 B（演进式装配）**：`/harness-assemble`（或说"装配组件"）时从本 SKILL assets 读取模板，装配 L1/L2 定制组件
 - **持续自维护**：always-on 规则在每次会话感知项目信息变化，按 3 步流程同步框架文件
+- **对话记录镜像（conversation-log）**：Stop / UserPromptSubmit 增量写 `.qoder/logs/conversation/`（保留 30 天自动清理，`CONVERSATION_LOG=off` 可关；脱敏为尽力而为，勿依赖其保护密钥）
 
 **核心设计**：模板与参考组件留在本 SKILL 的 `assets/`，装配时直接读取；`.qoder/` 只放"正在生效"的组件与自维护规则。
 
@@ -105,10 +106,10 @@ P1「阶段 A 不提问」与边界#4「落盘前展示清单」历史上互相�
 
 **执行序 5 步**（落盘清单、脚本内部 13 小步、人工核对项与报告模板全部在 [references/phase-a-checklist.md](references/phase-a-checklist.md)——本文不重述，重述即第二事实源）：
 
-1. **落盘**：`node <SKILL 库根>/assets/templates/scripts/phase-a-init.mjs --project-root <项目根>`（库装在 `<项目>/.qoder/skills/better-coding` 时可省 `--project-root`，脚本自推并回显；用户级安装必须显式传入，不猜）。**禁止现写复制逻辑**：执行器或其资产缺失即 `PHASE-A-NO-EXECUTOR` 退出码 1，唯一正确动作是把令牌与缺失路径回显给用户问明安装位置，**不降级为手工复制**。三平台同一条 `node` 命令。**主令牌三条**：`PHASE-A-COPY-OK`(0) / `PHASE-A-COPY-FAIL:<原因>`(1) / `PHASE-A-PANEL-FAIL`(2)；另有一个**前置串** `PHASE-A-NO-EXECUTOR`（四件套缺失时在任何写入之前打印并 exit 1，不进 `die()` 原因枚举，因此不算第四条主令牌）——报告侧如何按这些可观测串选结论行见 `A.5-②`，人话说法见 `A.5-④`。执行器另会**只读探测** git 现场事实（仓库在不在、仓库根在哪、主干名、身份配没配、行尾钉在不在）写进 `profile.git`，并打一行 `[git-probe]` 日志——探测不等于决策，`mode` 未被问过就保持 `pending`。⚠️ v9.5.0 起**不再无条件在项目根写 `.gitattributes`**：只有"已找到仓库"或"用户已选建仓档"才写，其余情形交给建仓那一步（`/branch-workflow` Step 0，先钉后 init）。条件与边界见 `manifest#gitGovernance`。⚠️ **复跑/升级场景必须加 `--skip-panel`**：面板走的是全量拼接而非复制，不加会把已按 ARCH 推导出的 `SYNC_DATA` 拓扑退回模板占位（实测：手改后的面板 md5 被重建回初装态、21 个占位标记回潮；旧内容仅另存 `.bak`，不自动回灌）。**首装不加**（不加才有面板）。已知缺陷与根治方向见 `README.md` §七。
-2. **首次同步**：读 `.qoder/logs/sync-scope.json`——`scriptedFirstSync` 内各项已由脚本代做，**不得重做**；`scriptedFirstSyncSkipped` 内的项脚本主动放弃（多为该节已被定制），必须由 AI 补做。AI 在本步只做 `aiDecided` 四项（词汇本 / 交接面 / 团队规范 / 经验索引——空项目上按规则多为"无"，仍要如实写"无新增"，不得静默省略）；`notDerivable` 项保持"待检测"，禁止编造。随后跑校验、出报告。**只有「阶段 A 首次同步 + 空项目」这一种组合允许步骤 1 的确定性动作由脚本代做；其余任何触发事件命中时，仍按 `live-refresh.md` 细则完整执行——`skipRender` 未覆盖的任一区必须全量重渲，`derivable` 中不在 `scriptedFirstSync` 内的项仍由 AI 填并标来源。**
+1. **落盘**：`node <SKILL 库根>/assets/templates/scripts/phase-a-init.mjs --project-root <项目根>`（库装在 `<项目>/.qoder/skills/better-coding` 时可省 `--project-root`，脚本自推并回显；用户级安装必须显式传入，不猜）。**禁止现写复制逻辑**：执行器或其资产缺失即 `PHASE-A-NO-EXECUTOR` 退出码 1，唯一正确动作是把令牌与缺失路径回显给用户问明安装位置，**不降级为手工复制**。三平台同一条 `node` 命令。**主令牌三条**：`PHASE-A-COPY-OK`(0) / `PHASE-A-COPY-FAIL:<原因>`(1) / `PHASE-A-PANEL-FAIL`(2)；另有一个**前置串** `PHASE-A-NO-EXECUTOR`（四件套缺失时在任何写入之前打印并 exit 1，不进 `die()` 原因枚举，因此不算第四条主令牌）——报告侧如何按这些可观测串选结论行见 `A.5-②`，人话说法见 `A.5-④`。执行器另会**只读探测** git 现场事实（仓库在不在、仓库根在哪、主干名、身份配没配、行尾钉在不在）写进 `profile.git`，并打一行 `[git-probe]` 日志——探测不等于决策，`mode` 未被问过就保持 `pending`。⚠️ v9.5.0 起**不再无条件在项目根写 `.gitattributes`**：只有"已找到仓库"或"用户已选建仓档"才写，其余情形交给建仓那一步（`/branch-workflow` Step 0，先钉后 init）。条件与边界见 `manifest#gitGovernance`。⚠️ **复跑/升级场景必须加 `--skip-panel`**：面板走的是全量拼接而非复制，不加会把已按 ARCH 推导出的 `SYNC_DATA` 拓扑退回模板占位（实测：手改后的面板 md5 被重建回初装态、21 个占位标记回潮；旧内容仅另存 `.bak`，不自动回灌）。**首装不加**（不加才有面板）。已知缺陷与根治方向见 `CONTRIBUTING.md` §七「已知未修缺陷」。
+2. **首次同步**：读 `.qoder/logs/sync-scope.json`——`scriptedFirstSync` 内各项已由脚本代做，**不得重做**；`scriptedFirstSyncSkipped` 内的项脚本主动放弃（多为该节已被定制），必须由 AI 补做。AI 在本步只做 `aiDecided` 四项（词汇本 / 交接面 / 团队规范 / 经验索引——空项目上按规则多为"无"，仍要如实写"无新增"，不得静默省略）；`notDerivable` 项保持"待检测"，禁止编造。随后跑校验、出报告。**只有「阶段 A 首次同步 + 空项目」这一种组合允许步骤 1 的确定性动作由脚本代做；其余任何触发事件命中时，仍按 `live-refresh.md` 细则完整执行——`skipRender` 未覆盖的任一区必须全量重渲，`derivable` 中不在 `scriptedFirstSync` 内的项仍由 AI 填并标来源。** **kernel 接线边界**：阶段 A 首同步不调用 `kernel.mjs sync`（确定性动作由 `phase-a-init` 的 `scriptedFirstSync` 代做）；非首同步的 3 步同步必须先调 `kernel.mjs sync --profile --archify` 再生机械位（progress 视图、`maturity.mrd/prd/arch`、`sync.lastSyncAt`/`sync.lastSyncSource`、archify 架构图），AI 只补语义段与 `PROJECT-LIVE.md`/面板渲染，详见 `live-refresh.md`「同步 3 步」节。
 3. **校验**：`node .qoder/scripts/harness-verify.mjs`（三平台同一条命令）确认 `status: PASS`。
-4. **报告**（v9.6.1：**按事实生成，模板只管形状**——六槽与取数规则见 `A.5-①`、结论行真值表见 `A.5-②`，先判态再落笔）：第一条输出就是结论行，符号与措辞由「执行器打印串 + 校验 `status` + 产物 `stat`」三件事实推导，**三件没全好不得出现 `✅`**；结构树只列磁盘上真存在的条目（让虚报在结构上不可能，而不是靠纪律）；「没做成的事」逐条点名应落盘差集、非 PASS 行与未验证项（**未验证不得写成通过**），失败原因的说法一律取 `A.5-④` 人话表（18 种全覆盖，漏配由判据 `report_reason_coverage` 当场报红）。机器口径与完整计数落明细 `.qoder/logs/init-report.md`，末尾给一行指针。排版过 `A.5-⑤` 五条（树进 `text` 围栏、**不得写导语**、12 个禁用 token、不给门禁道数）。脚本 stdout 与校验行文案一字不改（K3：换形状不减披露）。
+4. **报告**（v9.6.1：**按事实生成，模板只管形状**——六槽与取数规则见 `A.5-①`、结论行真值表见 `A.5-②`，先判态再落笔）：第一条输出就是结论行，符号与措辞由「执行器打印串 + 校验 `status` + 产物 `stat`」三件事实推导，**三件没全好不得出现 `✅`**；结构树只列磁盘上真存在的条目（让虚报在结构上不可能，而不是靠纪律）；「没做成的事」逐条点名应落盘差集、非 PASS 行与未验证项（**未验证不得写成通过**），失败原因的说法一律取 `A.5-④` 人话表（18 种全覆盖，漏配由判据 `report_reason_coverage` 当场报红）。机器口径与完整计数落明细 `.qoder/logs/init-report.md`，末尾给一行指针。排版过 `A.5-⑤` 五条（树进 `text` 围栏、**不得写导语**、13 个禁用 token、不给门禁道数）。脚本 stdout 与校验行文案一字不改（K3：换形状不减披露）。
 5. **全程零提问**（判定见「提问优先级裁决」）。
 
 > **面板产物体积预期**：`docs/PROJECT-LIVE.html` 拼接后约 3MB 量级（精确值以 build-panel 输出为准），几乎全部由 Mermaid+ELK 引擎明文贡献；随库分发的是 brotli 压缩件，明文由脚本首次使用时按需膨胀进用户级缓存并按 SHA256 校验。这是"自包含零外部依赖、双击即开、离线可用"的既定取舍，非异常。
@@ -121,7 +122,7 @@ P1「阶段 A 不提问」与边界#4「落盘前展示清单」历史上互相�
 
 ## 持续自维护（唯一执行规范在 `/live-refresh`）
 
-触发事件（文档产出 / 技术栈声明 / docs 新增文件或目录或 sync-detector 漂移提示 / 脚手架出现 / 装配完成 / UI 设计工程或交互原型产出）发生后**必须立即完整执行 3 步同步**，只更新部分产物不算同步。每步操作、渲染纪律、拓扑判据、状态标注、熔断与校验细则的唯一规范源 = `.qoder/commands/live-refresh.md` 的「同步执行细则」节（按需加载，不占常驻上下文）。本文只留步骤骨架：① 更新 AGENTS.md + profile + 手册 managed-dynamic 分区 + 面板 SYNC_DATA 数据块 → ② 输出同步报告 → ③ 跑 harness-verify 并记录。**定稿不前置（v9.8.0）**：交付物落盘且该步「怎样算做完」清单全过＝已定稿，同步不等待任何用户口令；用户之后改交付物，改完即重新定稿并再跑一次同步（唯一定义见 `.qoder/commands/live-refresh.md`）。**参数单源与当轮回填（v9.10.0）**：应用清单的唯一权威源是 `profile.project.apps`（每项 `{name,type,source}`，1·1 Step 0 写入），提示词值段只准照抄应用名——分类与"这步做不做"的结论留在 MRD 那一章，复述进值段即第二事实源；权威值已在场的参数（骨架『参数绑定表』第 4 格标「机检」的那些）必须当轮绑掉，不得以下游"还没到"为由留 `{占位}`。两条各有判据（`apps_single_source` / `binding_stale`），字节层另有一条 `byte_hygiene` 守行尾与 BOM（历史教训：`\r\r\n` 会让宿主整段读不到 frontmatter，而所有走文本归一化的判据全程绿灯）。
+触发事件（文档产出 / 技术栈声明 / docs 新增文件或目录或 sync-detector 漂移提示 / 脚手架出现 / 装配完成 / UI 设计工程或交互原型产出）发生后**必须立即完整执行 3 步同步**，只更新部分产物不算同步。每步操作、渲染纪律、拓扑判据、状态标注、熔断与校验细则的唯一规范源 = `.qoder/commands/live-refresh.md` 的「同步执行细则」节（按需加载，不占常驻上下文）。本文只留步骤骨架：① 普通同步先调 `kernel.mjs sync --profile --archify` 再生机械位（阶段 A 首同步例外，由 `phase-a-init` 代做），再由 AI 更新 AGENTS.md 语义段 + profile 语义字段 + 手册 managed-dynamic 分区 + 面板 SYNC_DATA 数据块 → ② 输出同步报告 → ③ 跑 harness-verify 并记录。**定稿不前置（v9.8.0）**：交付物落盘且该步「怎样算做完」清单全过＝已定稿，同步不等待任何用户口令；用户之后改交付物，改完即重新定稿并再跑一次同步（唯一定义见 `.qoder/commands/live-refresh.md`）。**参数单源与当轮回填（v9.10.0）**：应用清单的唯一权威源是 `profile.project.apps`（每项 `{name,type,source}`，1·1 Step 0 写入），提示词值段只准照抄应用名——分类与"这步做不做"的结论留在 MRD 那一章，复述进值段即第二事实源；权威值已在场的参数（骨架『参数绑定表』第 4 格标「机检」的那些）必须当轮绑掉，不得以下游"还没到"为由留 `{占位}`。两条各有判据（`apps_single_source` / `binding_stale`），字节层另有一条 `byte_hygiene` 守行尾与 BOM（历史教训：`\r\r\n` 会让宿主整段读不到 frontmatter，而所有走文本归一化的判据全程绿灯）。
 
 **产文档的 skill 必须在最后一步之后追加同一套 3 步同步**（写作 `harness-continuous-sync 步骤 1-3`，不另写一份流程）：`/create-proposal`、`/create-architecture`、`/create-module-spec`、`/create-adr`、`/ui-design`、`/spec-delta`（归档后）。输出格式：
 

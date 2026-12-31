@@ -60,10 +60,11 @@ description: 手动触发 3 步同步，兜底刷新 PROJECT-LIVE.md（提示词
 
 ## 同步 3 步
 
-> **内核确定性执行器（v9.13.0，IP-2/提案 6）**：机械事务优先调内核，AI 不再手写机械位。
+> **内核确定性执行器（v9.13.0，IP-2/提案 6）**：普通同步的机械事务优先调内核，AI 不再手写机械位。
 > `node <SKILL库>/assets/kernel/kernel.mjs sync --project-root <root> --profile --archify`
-> 一站式确定性再生：① 产物图投影视图（.qoder/views/progress.md）② profile 机械位（maturity 从磁盘事实推导 + sync.lastSyncAt/Source，保留语义字段）③ archify 架构图（docs/architecture.html，archify 缺席优雅跳过）。
-> 分工：内核管机械位（确定性、可回归）；AI 只管语义段（AGENTS.md 语义、手册参数绑定的语义判断、incidents 提案）。产物图（graph-compile）是单一事实源，视图皆其投影。架构可视化由 archify 维护（architecture_visual_valid 判据验自包含）。
+> 一站式确定性再生：① 产物图投影视图（.qoder/views/progress.md）② profile 机械位（`maturity.mrd/prd/arch` 从磁盘事实推导 + `sync.lastSyncAt`/`sync.lastSyncSource`，保留语义字段）③ archify 架构图（docs/architecture.html，archify 缺席优雅跳过）。
+> 分工：内核管机械位（确定性、可回归：progress 视图、`maturity.mrd/prd/arch`、`sync.lastSyncAt`/`sync.lastSyncSource`、archify 架构图）；AI 管语义与渲染（AGENTS.md 语义段、`PROJECT-LIVE.md` managed-dynamic 分区、面板 `SYNC_DATA` 数据块、`profile.techstack`/`knownDocs`/`maturity.techstack`/`incidents`、手册参数绑定的语义判断、交接面）。`kernel sync` **不覆盖** `docs/PROJECT-LIVE.md` 与旧面板 `SYNC_DATA`，这两处仍按步骤 1 由 AI 再生。
+> **阶段 A 例外**：`phase-a-init` 的首次同步（空项目 + `scriptedFirstSync`）不走 kernel；其余触发事件命中时，步骤 1 必须先调 `kernel sync`，AI 不得再手改内核机械位，`sync.lastSyncSource` 保留 `kernel`（报告中的「触发来源」只是报告说明，不改写 profile 字段）。产物图（graph-compile）是单一事实源，视图皆其投影；架构可视化由 archify 维护（architecture_visual_valid 判据验自包含）。
 
 ### 步骤 1：更新 AGENTS.md + harness-profile.json + PROJECT-LIVE.md + PROJECT-LIVE.html
 
@@ -72,7 +73,7 @@ description: 手动触发 3 步同步，兜底刷新 PROJECT-LIVE.md（提示词
 
 **AGENTS.md** 更新要点（根目录 `AGENTS.md`，单一事实源；.qoder/ 下不落盘副本）：项目简介（PRD/对话）；技术栈表（对话/脚手架文件）；项目结构（目录扫描）；分层规范（ARCH）；命名规范（代码/对话）；关键约束（PRD/ARCH/对话）；构建命令表（脚手架文件/techstack-commands.json）。能力清单与同步/校验结论不在本文重复一份——机器权威源是 `.qoder/harness-profile.json`，人读的进度看 `docs/PROJECT-LIVE.md` 顶部进度表与页脚那一行同步日期（该文件末节已写明这条归属）
 
-**harness-profile.json**：更新 `maturity`、`techstack`、`knownDocs`、`sync.lastSyncAt`、`sync.lastSyncSource`；若发生调试修复/返工/审查发现，追加 `incidents` 条目（提案须经用户确认）
+**harness-profile.json**：先按上方内核契约调 `kernel sync`（阶段 A 首同步除外），内核负责 `maturity.mrd/prd/arch` 与 `sync.lastSyncAt`/`sync.lastSyncSource`；AI 只更新语义字段 `techstack`、`knownDocs`、`maturity.techstack` 与 `incidents`（若发生调试修复/返工/审查发现，追加 `incidents` 条目，提案须经用户确认），不得覆盖内核写入的 `sync.lastSyncSource='kernel'` 与时间戳。
 
 > **v9.5.0：`git` 块的刷新与"只问一次"**（不新增触发事件，I5 —— git 事实变化本来就命中"脚手架出现 / 技术栈声明"这类既有事件）
 > - **刷新探测位**（`repo` / `repoRoot` / `gitVersion` / `trunk` / `remote` / `identityConfigured` / `gitattributesPinned` / `probedAt`）：只读探测即可，与磁盘不符时以磁盘为准。这一步**不涉及任何 git 写操作**。

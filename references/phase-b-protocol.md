@@ -45,12 +45,12 @@
 1. **L1 复制**：从 `SKILL assets/library/L1-techstack/{stack}/` 读取 → 复制到 `.qoder/rules/`、`.qoder/skills/` 等
 2. **L2 填写**：从 `SKILL assets/templates/L2-project/` 读取模板 → 按 B.4 规则填写 → 落盘 `.qoder/rules/` 等
 3. **Hooks 激活（只注册 L0，宁缺毋假）**：
-   1. L0 的 12 个 hook（v9.8.0 起含 `auto-finalize`；v9.13.1 补记 `constitution-guard`）与技术栈无关，按 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 的注册口径整批写入 `.qoder/settings.json`；
+   1. L0 的 13 个 hook（v9.8.0 起含 `auto-finalize`；v9.13.1 补记 `constitution-guard`；v9.15.0 新增 `conversation-log`）与技术栈无关，按 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 的注册口径整批写入 `.qoder/settings.json`；
    2. **阶段 B 不为技术栈注册任何 hook**：栈级 lint 门禁由已注册的 `pre-commit-lint` 承担——它在 `harness.mjs` 内自行探测项目栈并直接运行对应 linter，探测不到即显式打印「跳过（不阻断）」，因此不存在「按栈再挂一个 lint hook」这件事；
    3. `.qoder/techstack-commands.json` 各栈的 `lint` 字段只用于指令集与 `/harness-next` 速查的命令预填，与 hook 装配无关；
    4. 任一 hook 的注册口径不完整时**不注册**，并在装配报告标注待补充项（禁止注册不可工作的占位 hook）。
 
-   > **Hooks 激活表（v9.13.1）**：L0 hooks 为 **12 个**（post-edit-format、pre-commit-lint、pre-merge-review、pre-push-test、session-start-context、block-dangerous、audit-log、sync-detector、stop-verify、ask-card-guard、auto-finalize、constitution-guard），事件绑定与 `settings.json` 注册口径见 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 与 `hook-registry.md`（唯一对照表）。v8.1.1 新增 ask-card-guard（PreToolUse / matcher=AskUserQuestion，选择卡 option.label 质量守卫，配套规则 ask-card-option-quality.md）；v9.8.0 新增 auto-finalize；v9.13.0 新增 constitution-guard（PreToolUse / matcher=Write|Edit，拦 AI 直改宪法文件）。v9.0.0 起栈级 lint 占位 hook 已删除，门禁单源归 `pre-commit-lint`；仅当项目 `settings.json` 缺注册或注册口径不完整时，才重新执行上述子步。环节 6 联调能力以 **skill（integrate-modules，含《Mock 开关约定》一节）** 形态提供（v9.0.0 起命令外壳已退役，不再有 command 一层），不以 hook 形态提供（联调需人工/命令触发，不适合事件钩子）。
+   > **Hooks 激活表（v9.15.0）**：L0 hooks 为 **13 个**（post-edit-format、pre-commit-lint、pre-merge-review、pre-push-test、session-start-context、block-dangerous、audit-log、sync-detector、stop-verify、ask-card-guard、auto-finalize、constitution-guard、conversation-log），事件绑定与 `settings.json` 注册口径见 `assets/templates/hooks/HOOKS-ASSEMBLY.md` 与 `hook-registry.md`（唯一对照表）。v8.1.1 新增 ask-card-guard（PreToolUse / matcher=AskUserQuestion，选择卡 option.label 质量守卫，配套规则 ask-card-option-quality.md）；v9.8.0 新增 auto-finalize；v9.13.0 新增 constitution-guard（PreToolUse / matcher=Write|Edit，拦 AI 直改宪法文件）。v9.0.0 起栈级 lint 占位 hook 已删除，门禁单源归 `pre-commit-lint`；仅当项目 `settings.json` 缺注册或注册口径不完整时，才重新执行上述子步。环节 6 联调能力以 **skill（integrate-modules，含《Mock 开关约定》一节）** 形态提供（v9.0.0 起命令外壳已退役，不再有 command 一层），不以 hook 形态提供（联调需人工/命令触发，不适合事件钩子）。
 4. **profile 更新**：assembled.l1/l2 记录组件 id；history 追加记录
 
 ## B.4 L2 填充规则（P4 边界）
@@ -77,12 +77,12 @@
 
    | 组件类 | 期望计数 | 校验方式 |
    |---------|---------|---------|
-   | rules | **17**（= 库 L0 16 + 1 条自维护 `/live-refresh`；🔴 v9.12.0 全局 review 修：旧值 16 沿用了 v9.7.0 抬维前的「15 + 1」，与本表上方 README §三 与 harness-verify 现算式三处打架） | 下限校验（装配 L1/L2 后可多于 17） |
+   | rules | **17**（= 库 L0 16 + 1 条自维护 `/live-refresh`；🔴 v9.12.0 全局 review 修：旧值 16 沿用了 v9.7.0 抬维前的「15 + 1」，与 `manifest.json#componentCounts` 及 harness-verify 现算式同源） | 下限校验（装配 L1/L2 后可多于 17） |
    | skills | **26**（库 L0；v9.0.0 吸收上游 ui-ux-pro-max 为 28；v9.0.0 起 5.3 五组聚类合并后为 27，v8.0.0 的 ui-design、integrate-modules 仍在册） | 下限校验 |
    | agents | **3**（库 L0：architect、ops-agent、spec-review-agent；planner、developer、test-runner、security-auditor 自 v9.0.0 起为阶段 B 可选装配，装配后按 4+ 计） | 下限校验 |
    | **commands** | **6**（start-dev、check-project、harness-next、harness-assemble、harness-upgrade、live-refresh） | **精确相等**（不得多也不得少） |
-   | hooks | **11**（v8.1.1 新增 ask-card-guard，v9.8.0 新增 auto-finalize；v9.0.0 起数 `settings.json` 注册的 `harness.mjs hook` 子命令，不是 `.qoder/hooks/` 文件数） | 下限校验（宁缺毋假：未注入真实命令的 hook 不注册，可少于期望值但须在报告标注） |
-   | scripts | **5**（`.qoder/scripts/` 顶层全部为 `.mjs`：`phase-a-init` / `harness` / `hook-ask-card` / `harness-verify` / `build-panel`） | **精确相等**（V1 同时把项目内残留的 `scripts/*.ps1|*.sh` 判为"残留已删资产"FAIL） |
+   | hooks | **13**（v8.1.1 新增 ask-card-guard，v9.8.0 新增 auto-finalize，v9.13.1 补记 constitution-guard，v9.15.0 新增 conversation-log；v9.0.0 起数 `settings.json` 注册的 `harness.mjs hook` 子命令，不是 `.qoder/hooks/` 文件数） | 下限校验（宁缺毋假：未注入真实命令的 hook 不注册，可少于期望值但须在报告标注） |
+   | scripts | **5**（台账 `scripts` 维度 = `assets/templates/scripts/` 顶层 5 个 `.mjs`：`phase-a-init` / `harness` / `hook-ask-card` / `harness-verify` / `build-panel`；`.qoder/scripts/` 另多 1 个 `contract-drift.mjs`（计 `contract_drift_scripts` 维度），故落盘顶层共 **6** 个 `.mjs`） | **精确相等**（V1 判台账 5 个；V22 单独判 `contract-drift.mjs` 在场；项目内残留 `scripts/*.ps1|*.sh` 判为"残留已删资产"FAIL） |
    | spec 模板 | **11**（落于 `docs/harness-templates/`，不在 `.qoder/`。🔴 别与库维度的「spec 模板数」混读：库 L0 `spec-templates/` 现为 **10**（v9.12.0 删宪法模板），落盘侧另收 1 份来自 `assets/templates/contract-governance/` 的 `deps-template.yaml` ⇒ **落盘 11 = 库 10 + 1**，与阶段 A 对账行 `spec-templates: source 10 <= target 11` 同口径。本行钉的是落盘下限，不要改成 10） | 下限校验 |
    | schemas | **1**（`sdd-artifacts.yaml`） | **不计入落盘校验**：reference-only、库级不落盘，只确认 SKILL 库内可读 |
 

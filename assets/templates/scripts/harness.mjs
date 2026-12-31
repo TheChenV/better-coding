@@ -9,7 +9,7 @@
 // 子命令：
 //   node harness.mjs rules-stamp                      ← InstructionsLoaded 事件
 //   node harness.mjs heartbeat                        ← SessionStart 事件
-//   node harness.mjs hook <子命令>                     ← 12 个 hook（对照表见
+//   node harness.mjs hook <子命令>                     ← 13 个 hook（对照表见
 //                                                       .qoder/hooks/hook-registry.md，唯一事实源）
 //
 // 铁律：① 除明确标注"exit 2 阻断"的判向外，任何自身异常一律 exit 0（hook 故障绝不阻断用户交互）
@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import cp from 'node:child_process';
+import crypto from 'node:crypto';
 import { guardCard, askCardGuardBlocks } from './hook-ask-card.mjs';
 
 /* 🔴 P1-5 口径披露（刻意如此，不是漏改）：心跳与规则戳**只用 process.cwd()**，与 rootFromEnv()/
@@ -804,6 +805,244 @@ function hookAskCardGuard(evt) {
   return 0;
 }
 
+/* ==================== hook: conversation-log（对话记录镜像，v9.15.0；v9.15.1 加固） ====================
+ * 数据源唯一：payload.transcript_path（IDE/CLI transcript JSONL；不猜路径、不假设行类型集合）。
+ * 产物：.qoder/logs/conversation/<YYYY-MM-DD>_<session8>-<hash4>.md（人读）＋ .state/<hash>.json（字节偏移，增量）。
+ * 保留：日志与状态文件超过 30 天自动清理；CONVERSATION_LOG=off 关闭记录；CONVERSATION_LOG_THINKING=1 才记思考段。
+ * 铁律：零 stdout / 零 stderr（exit 0 的 stdout 会被注入会话上下文）、异常一律 exit 0（只写 .state/hook-errors.log）、不调 LLM / 不联网。 */
+const CONV_LOG_RETENTION_DAYS = 30;
+const convLogDisabled = () => /^(?:0|off|false|no)$/i.test(String(process.env.CONVERSATION_LOG || '').trim());
+const convClip = (s, n) => { const t = String(s == null ? '' : s); return t.length > n ? t.slice(0, n) + `…(截断 ${t.length - n} 字)` : t; };
+const convRedact = s => String(s == null ? '' : s)
+  .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, '***PRIVATE KEY***')
+  .replace(/\b(AKIA[0-9A-Z]{16})\b/g, '***')
+  .replace(/\b(sk-(?:ant-)?[A-Za-z0-9_-]{16,})\b/g, '***')
+  .replace(/\b(sk_(?:live|test)_[A-Za-z0-9]{16,})\b/g, '***')
+  .replace(/\b(gh[pousr]_[A-Za-z0-9]{20,})\b/g, '***')
+  .replace(/\b(xox[baprs]-[A-Za-z0-9-]{10,})\b/g, '***')
+  .replace(/\b(AIza[0-9A-Za-z_-]{20,})\b/g, '***')
+  .replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/g, '***')
+  .replace(/([a-z][a-z0-9+.-]*:\/\/)([^/\s:@]+):([^/\s@]+)@/gi, '$1$2:***@')
+  .replace(/(["']?(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|client[_-]?secret|aws[_-]?secret[_-]?access[_-]?key)["']?\s*[:=]\s*)(["']?)(?!(?:string|number|boolean|any|unknown|never|void|object|symbol|bigint|null|undefined)\b)([^\s"',;]{4,})/gi, '$1$2***')
+  .replace(/\b(Bearer\s+)([A-Za-z0-9._\-]{8,})/g, '$1***');
+const convHms = ts => { const d = new Date(ts || ''); return isNaN(d.getTime()) ? '--:--:--' : `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const convCode = s => { const t = String(s == null ? '' : s).replace(/\r?\n/g, ' ').split('`').join("'"); return '`' + t + '`'; };
+const convToolArg = input => {
+  if (input == null) return '';
+  if (typeof input === 'string') return input;
+  if (typeof input !== 'object') return String(input);
+  const pick = input.file_path ?? input.path ?? input.command ?? input.pattern ?? input.query ?? input.url ?? input.prompt ?? input.description;
+  const s = pick != null ? String(pick) : JSON.stringify(input);
+  return s.replace(/\r?\n/g, ' ');
+};
+const convOutcome = res => {
+  const raw = String(res.text || '').replace(/\r?\n/g, ' ').trim();
+  const head = convClip(convRedact(raw), 80);
+  if (res.error) return head ? '错误 · ' + convCode(head) : '错误';
+  return head ? 'ok · ' + convCode(head) : 'ok';
+};
+const convPrune = convDir => {
+  const cutoff = Date.now() - CONV_LOG_RETENTION_DAYS * 24 * 60 * 60 * 1000;
+  for (const [dir, re] of [[convDir, /\.md$/], [path.join(convDir, '.state'), /\.json$/]]) {
+    let names = [];
+    try { names = fs.readdirSync(dir); } catch { continue; }
+    for (const n of names) {
+      if (!re.test(n)) continue;
+      const p = path.join(dir, n);
+      try { const st = fs.statSync(p); if (st.isFile() && st.mtimeMs < cutoff) fs.unlinkSync(p); } catch { }
+    }
+  }
+};
+const convLogError = (evt, e) => {
+  try {
+    const root = rootFromEvent(evt);
+    const dir = path.join(root, '.qoder', 'logs', 'conversation', '.state');
+    fs.mkdirSync(dir, { recursive: true });
+    const f = path.join(dir, 'hook-errors.log');
+    try { if (fs.statSync(f).size >= 1024 * 1024) return; } catch { }
+    const msg = String((e && e.message) || e || 'unknown').replace(/\r?\n/g, ' ').slice(0, 300);
+    fs.appendFileSync(f, `${new Date().toISOString()} conversation-log: ${msg}\n`, 'utf8');
+  } catch { }
+};
+const convCollect = (o, events) => {
+  const ts = o.timestamp || o.at || null;
+  if (o.type === 'user') {
+    const c = o.message && o.message.content;
+    if (typeof c === 'string') {
+      if (o.isMeta === true || o.isSidechain === true) return;
+      if (/^\s*<(command-message|local-command)/.test(c)) return;
+      if (o.origin && typeof o.origin === 'object' && o.origin.kind && o.origin.kind !== 'human') return;
+      const t = c.trim(); if (t) events.push({ kind: 'user', ts, text: t });
+    } else if (Array.isArray(c)) {
+      for (const b of c) {
+        if (!b || typeof b !== 'object') continue;
+        if (b.type === 'tool_result') {
+          const id = String(b.tool_use_id || ''); if (!id) continue;
+          let text = '';
+          if (typeof b.content === 'string') text = b.content;
+          else if (Array.isArray(b.content)) text = b.content.map(x => (x && typeof x === 'object' && typeof x.text === 'string') ? x.text : '').filter(Boolean).join('\n');
+          events.push({ kind: 'tool_result', id, text, error: b.is_error === true });
+        } else if (b.type === 'text' && typeof b.text === 'string') {
+          if (o.isMeta === true || o.isSidechain === true) continue;
+          const t = String(b.text).trim();
+          if (t && !/^\s*<(command-message|local-command)/.test(t)) events.push({ kind: 'user', ts, text: t });
+        }
+      }
+    }
+    return;
+  }
+  if (o.type === 'assistant') {
+    const c = o.message && o.message.content;
+    if (!Array.isArray(c)) return;
+    for (const b of c) {
+      if (!b || typeof b !== 'object') continue;
+      if (b.type === 'text' && typeof b.text === 'string' && b.text.trim()) events.push({ kind: 'assistant', ts, text: b.text });
+      else if (b.type === 'tool_use') events.push({ kind: 'tool', ts, id: String(b.id || ''), name: String(b.name || 'tool'), input: b.input });
+      else if (b.type === 'thinking' && process.env.CONVERSATION_LOG_THINKING === '1' && typeof b.thinking === 'string' && b.thinking.trim()) events.push({ kind: 'thinking', ts, text: b.thinking });
+    }
+  }
+};
+function hookConversationLog(evt) {
+  try {
+    if (convLogDisabled()) return 0;
+    const root = rootFromEvent(evt);
+    const convDir = path.join(root, '.qoder', 'logs', 'conversation');
+    convPrune(convDir);
+    const tp = String(evt.transcript_path || '');
+    if (!tp) return 0;
+    let st = null;
+    try { st = fs.statSync(tp); } catch { return 0; }
+    if (!st.isFile() || st.size <= 0) return 0;
+
+    const stateDir = path.join(convDir, '.state');
+    fs.mkdirSync(stateDir, { recursive: true });
+    const key = crypto.createHash('sha256').update(tp).digest('hex').slice(0, 16);
+    const statePath = path.join(stateDir, key + '.json');
+    let state = {};
+    try { state = JSON.parse(fs.readFileSync(statePath, 'utf8')) || {}; } catch { state = {}; }
+    let offset = Number.isFinite(state.offset) ? Math.max(0, state.offset) : 0;
+    if (offset > st.size) offset = 0;
+
+    const MAX_READ = 8 * 1024 * 1024;
+    const len = st.size - offset;
+    if (len <= 0) return 0;
+    const chunkLen = Math.min(len, MAX_READ);
+    const buf = Buffer.alloc(chunkLen);
+    const fd = fs.openSync(tp, 'r');
+    try { fs.readSync(fd, buf, 0, chunkLen, offset); } finally { fs.closeSync(fd); }
+
+    let complete = Buffer.alloc(0);
+    let newOffset = offset;
+    const lastNl = buf.lastIndexOf(0x0A);
+    if (lastNl >= 0) {
+      complete = buf.subarray(0, lastNl + 1);
+      newOffset = offset + complete.length;
+    } else if (len > MAX_READ) {
+      /* 单行超过读取块上限：跳过该行（无法完整解析），扫描到换行后推进偏移，避免长期卡死 */
+      let skip = offset + chunkLen;
+      let found = -1;
+      const fd2 = fs.openSync(tp, 'r');
+      try {
+        const SCAN = 1024 * 1024;
+        while (skip < st.size) {
+          const n = Math.min(SCAN, st.size - skip);
+          const sb = Buffer.alloc(n);
+          fs.readSync(fd2, sb, 0, n, skip);
+          const ix = sb.indexOf(0x0A);
+          if (ix >= 0) { found = skip + ix + 1; break; }
+          skip += n;
+        }
+      } finally { fs.closeSync(fd2); }
+      if (found < 0) return 0;
+      newOffset = found;
+    } else {
+      return 0; // 末尾半行未写完，等下次触发
+    }
+
+    const saveState = obj => {
+      const tmp = statePath + '.' + process.pid + '.tmp';
+      try { fs.writeFileSync(tmp, JSON.stringify(obj), 'utf8'); fs.renameSync(tmp, statePath); }
+      catch { try { fs.unlinkSync(tmp); } catch { } }
+    };
+
+    const events = [];
+    if (complete.length) {
+      let lineStart = 0;
+      for (let i = 0; i < complete.length; i++) {
+        if (complete[i] !== 0x0A) continue;
+        const lineByteStart = lineStart;
+        lineStart = i + 1;
+        const s = complete.subarray(lineByteStart, i).toString('utf8').trim();
+        if (!s) continue;
+        let o; try { o = JSON.parse(s); } catch { continue; }
+        if (!o || typeof o !== 'object') continue;
+        const before = events.length;
+        convCollect(o, events);
+        for (let k = before; k < events.length; k++) events[k].lineStart = offset + lineByteStart;
+      }
+    }
+    let effectiveOffset = newOffset;
+    if (evt.hook_event_name === 'UserPromptSubmit' && events.length && events[events.length - 1].kind === 'user') {
+      const dropped = events.pop();
+      effectiveOffset = Number.isFinite(dropped.lineStart) ? dropped.lineStart : newOffset;
+    }
+    if (!events.length) { saveState({ ...state, offset: effectiveOffset, at: new Date().toISOString() }); return 0; }
+
+    const sid = String(evt.session_id || state.sid || 'unknown');
+    const sidClean = sid.replace(/[^a-zA-Z0-9]/g, '');
+    const sidTag = (sidClean.slice(0, 8) || 'session') + '-' + crypto.createHash('sha256').update(sid).digest('hex').slice(0, 4);
+    const fileName = state.file || (localDate(new Date()) + '_' + sidTag + '.md');
+    const mdPath = path.join(convDir, fileName);
+    const started = state.started === true && isFile(mdPath);
+
+    const results = new Map();
+    for (const e of events) if (e.kind === 'tool_result') results.set(e.id, e);
+
+    const turns = [];
+    let cur = null;
+    for (const e of events) {
+      if (e.kind === 'user') { cur = { ts: e.ts, user: e.text, assistants: [], thinking: [], tools: [] }; turns.push(cur); continue; }
+      if (!cur) { cur = { ts: e.ts, user: null, assistants: [], thinking: [], tools: [] }; turns.push(cur); }
+      if (e.kind === 'assistant') cur.assistants.push(e.text);
+      else if (e.kind === 'thinking') cur.thinking.push(e.text);
+      else if (e.kind === 'tool') cur.tools.push(e);
+    }
+
+    const md = [];
+    if (!started) {
+      md.push(`# 对话记录 · ${path.basename(root)} · ${sid.slice(0, 8)}`);
+      md.push(`- 会话：${sid}`);
+      md.push(`- 工作目录：${root}`);
+      if (evt.model) md.push(`- 模型：${evt.model}`);
+      md.push(`- 首次接入：${localStamp(new Date())}（已回填本次会话已有内容；之后每轮自动追加）`);
+      md.push('');
+    }
+    let turnNo = Number.isFinite(state.turns) ? state.turns : 0;
+    for (const tn of turns) {
+      turnNo += 1;
+      md.push(`## 轮 ${turnNo} · ${convHms(tn.ts)}`);
+      md.push('');
+      if (tn.user) { md.push('### 用户'); md.push(''); md.push(convClip(convRedact(tn.user), 4000)); md.push(''); }
+      if (tn.assistants.length) { md.push('### 助手'); md.push(''); md.push(convClip(convRedact(tn.assistants.join('\n\n')), 12000)); md.push(''); }
+      if (tn.thinking.length) { md.push('### 思考'); md.push(''); md.push(convClip(convRedact(tn.thinking.join('\n\n')), 4000)); md.push(''); }
+      if (tn.tools.length) {
+        md.push(`### 链路（${tn.tools.length} 步）`);
+        md.push('');
+        tn.tools.forEach((t, i) => {
+          const res = results.get(t.id);
+          const arg = convClip(convRedact(convToolArg(t.input)), 120);
+          const outcome = res ? convOutcome(res) : '（未返回）';
+          md.push(`${i + 1}. \`${convHms(t.ts)}\` ${convCode(t.name)} ${convCode(arg)} → ${outcome}`);
+        });
+        md.push('');
+      }
+    }
+    fs.appendFileSync(mdPath, md.join('\n') + '\n', 'utf8');
+    saveState({ offset: effectiveOffset, file: fileName, started: true, turns: turnNo, sid, at: new Date().toISOString() });
+  } catch (e) { convLogError(evt, e); }
+  return 0;
+}
+
 const HOOKS = {
   'ask-card-guard': hookAskCardGuard,
   'block-dangerous': hookBlockDangerous,
@@ -817,6 +1056,7 @@ const HOOKS = {
   'sync-detector': hookSyncDetector,
   'auto-finalize': hookAutoFinalize,
   'stop-verify': hookStopVerify,
+  'conversation-log': hookConversationLog,
 };
 
 /* ==================== 分发 ==================== */

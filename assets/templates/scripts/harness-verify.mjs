@@ -279,7 +279,7 @@ const RULE_EXTS = (manifest && manifest.rulesExtensions) || ['.md', '.mdc'];
       if (!manifest) return '';
       const fix = [];
       if (actual.rules < expected.rules) fix.push(`.qoder/rules/ 少 ${expected.rules - actual.rules} 条（v9.7.0 起 L0 规则含 harness-runtime-gates.md）：跑一次阶段 A 或 /harness-upgrade 即补齐 —— 该动作受定制保护，不会改写你编辑过的 AGENTS.md`);
-      if (actual.hooks < expected.hooks) fix.push(`.qoder/settings.json 注册的 hook 少 ${expected.hooks - actual.hooks} 个（v9.8.0 起含 hook auto-finalize —— 交付物一落盘就按磁盘事实登记定稿事实，缺了它"自动定稿"只剩话术）：重跑一次阶段 A 即按新模板补注册；你编辑过 settings.json 时定制保护会跳过它，请手工把那条加进 PostToolUse`);
+      if (actual.hooks < expected.hooks) fix.push(`.qoder/settings.json 注册的 hook 少 ${expected.hooks - actual.hooks} 个（期望 ${expected.hooks}、实有 ${actual.hooks}；hook 清单见 assets/library/L0-universal/hooks/hook-registry.md）：重跑一次阶段 A 即按新模板补注册；你编辑过 settings.json 时定制保护会跳过它，请按 hook-registry.md 把缺的子命令手工加进对应事件的 hooks 数组`);
       return fix.length ? '｜' + fix.join('｜') : '';
     })());
 }
@@ -469,8 +469,9 @@ const RULE_EXTS = (manifest && manifest.rulesExtensions) || ['.md', '.mdc'];
           }
           pass = true;
           detail = `events: ${eventList.join(',')}｜subcommands(${subs.size}): ${[...subs].sort().join(',')}`;
-          for (const needName of ['sync-detector', 'auto-finalize', 'stop-verify']) {
-            if (!subs.has(needName)) warnRow('settings_bind', `缺 ${needName} 注册 —— ${needName === 'auto-finalize' ? 'v9.8.0 的"交付物落盘即自动定稿登记"依赖它' : '3 步同步的漂移提醒/收尾门禁依赖它'}。重跑一次阶段 A 即按新模板补注册；若你编辑过 .qoder/settings.json，阶段 A 会因定制保护跳过它，请把该条手工加进对应事件的 hooks 数组`);
+          const needWhy = { 'sync-detector': '3 步同步的漂移提醒依赖它', 'auto-finalize': 'v9.8.0 的"交付物落盘即自动定稿登记"依赖它', 'stop-verify': '收尾门禁与 sync.lastVerify 回写依赖它', 'conversation-log': 'v9.15.0 的对话记录镜像（Stop/UserPromptSubmit 增量写 .qoder/logs/conversation/）依赖它（仅记录，不阻断）' };
+          for (const needName of ['sync-detector', 'auto-finalize', 'stop-verify', 'conversation-log']) {
+            if (!subs.has(needName)) warnRow('settings_bind', `缺 ${needName} 注册 —— ${needWhy[needName] || '依赖它'}。重跑一次阶段 A 即按新模板补注册；若你编辑过 .qoder/settings.json，阶段 A 会因定制保护跳过它，请把该条手工加进对应事件的 hooks 数组`);
           }
         }
         else { detail = `missing events: ${missing.join(',')}`; }
@@ -1681,7 +1682,12 @@ const stampRemedy = (ev, aliveElsewhere) => aliveElsewhere
     const alwaysOn = allRules.filter(n => /trigger:\s*always_on/.test(readText(path.join(rulesDir, n + '.md')) || ''));
     const onDemand = allRules.length - alwaysOn.length;
     if (!isFile(stamp)) {
-      checkRow('rules_loaded_stamp', false, `心跳存在但 ${path.relative(projectRoot, stamp)} 缺失 → InstructionsLoaded 通道未发或规则确实一个都没加载`);
+      /* v9.15.0 修误红：心跳在而 rules.stamp 缺失有两种成因——
+       * ① 宿主不派发 InstructionsLoaded（IDE/JetBrains 的可用性在 platform-profile 标「未验证」，实测 IDE 不发该事件）；
+       * ② 规则确实一条都没加载。旧判据一律 FAIL，在 IDE 形态下每轮 Stop 都被 stop-verify 唤醒
+       *    （真实复现：发「你好」→ Stop 校验 FAIL → Stop hook feedback 自动续跑）。
+       * 无法在本形态取证时不判 FAIL，降为 SKIP 并写明是未验证；有 stamp 时的集合差强判据（下面 else 分支）保持不变。 */
+      checkRow('rules_loaded_stamp', true, `SKIP: 心跳存在但 ${path.relative(projectRoot, stamp)} 缺失 → 本形态可能不派发 InstructionsLoaded（IDE/JetBrains 在 platform-profile 标未验证，实测 IDE 不发；规则加载由常驻注入可证）或规则全部未加载；无法取证，不判 FAIL——本行是"未验证"，不是"已通过"`);
     } else {
       const lines = linesOf(readText(stamp) ?? '').filter(Boolean);
       const loaded = new Map();

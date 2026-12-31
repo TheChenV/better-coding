@@ -7,7 +7,7 @@
 
 | 文件 | 职责 | 自检结果 |
 |------|------|---------|
-| `harness-selftest.mjs` | 回归套件，夹具 F1-F46 真跑库脚本 | 46/46 PASS（v9.14.0；F45/F46 为来源锁与 ui-ux 台账一致夹具） |
+| `harness-selftest.mjs` | 回归套件，夹具 F1-F47 真跑库脚本 | 47/47 PASS（v9.15.1；F45/F46 来源锁与 ui-ux，F47 conversation-log） |
 | `baseline.mjs` | 承重文件 sha256 快照/漂移比对 | snapshot/diff/drift/restore 全过 |
 | `fixtures/contract/*` | 契约门禁三态夹具（aligned/breaking/corrupt + provider/consumer deps） | F4 exit 0/1/2 全中 |
 | `../../.github/workflows/ci.yml` | 三 OS × Node18/22 回归矩阵（仓库侧，不落盘） | 命令本地验证可跑 |
@@ -15,7 +15,7 @@
 ## 怎么跑
 
 ```bash
-node assets/selftest/harness-selftest.mjs                 # 全套 F1-F46
+node assets/selftest/harness-selftest.mjs                 # 全套 F1-F47
 node assets/selftest/harness-selftest.mjs --fixture F4    # 单夹具
 node assets/selftest/harness-selftest.mjs --keep          # 保留临时项目供排查
 node assets/selftest/baseline.mjs snapshot --out b.json   # 改前快照
@@ -72,6 +72,7 @@ node assets/selftest/baseline.mjs diff --baseline b.json  # 改后比对（漂�
 | F44 | EARS 需求语法 | 中英五句式 conforming→0 / 模糊用语→1（建议性非阻断） |
 | F45 | ui-ux 数据台账一致 | source-audit 正向 exit0 / 篡改 verification 行数 exit1（F45 防死检） |
 | F46 | 来源锁覆盖与新鲜度 | source-audit 正向 exit0 / 过期 reviewedAt exit1 |
+| F47 | 对话记录镜像 conversation-log | Stop 首记+脱敏+幂等 / UserPromptSubmit 兜底 / 环境变量关闭 / 30 天清理 / 会话防撞名 |
 
 ## 实施决策（透明记录）
 

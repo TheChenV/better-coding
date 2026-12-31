@@ -1,7 +1,7 @@
 name: ci
 
 # better-coding 跨平台回归矩阵（IP-0 Step 0.3）
-# 三 OS × Node 18/22，跑全量回归套件 selftest（F1-F46）+ 基线比对。
+# 三 OS × Node 18/22，跑全量回归套件 selftest（F1-F47）+ 测试前后基线比对。
 # 把库内"macOS/Linux 未实测"变为每版本 CI 实测。
 
 on:
@@ -25,12 +25,12 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Node 探活
         run: node -v
-      - name: 回归套件 F1-F46
+      - name: 基线快照（测试前）
+        run: node assets/selftest/baseline.mjs snapshot --out baseline-ci.json
+      - name: 回归套件 F1-F47
         run: node assets/selftest/harness-selftest.mjs
-      - name: 基线快照自比对
-        run: |
-          node assets/selftest/baseline.mjs snapshot --out baseline-ci.json
-          node assets/selftest/baseline.mjs diff --baseline baseline-ci.json
+      - name: 基线漂移比对（测试后）
+        run: node assets/selftest/baseline.mjs diff --baseline baseline-ci.json
 
   # 单夹具快跑（冒烟），便于定位
   smoke:

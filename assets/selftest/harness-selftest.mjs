@@ -2,10 +2,10 @@
 /*
  * harness-selftest.mjs — better-coding 回归套件（IP-0）
  * 随库分发（assets/selftest/），交付副本可回归。零依赖（仅 node: 内置）。
- * 用夹具 F1-F46 验证库的承重机制；新增机制必须配夹具（宁缺毋假）。
+ * 用夹具 F1-F47 验证库的承重机制；新增机制必须配夹具（宁缺毋假）。
  *
  * 用法：
- *   node assets/selftest/harness-selftest.mjs [--fixture F1..F46] [--keep] [--project-root <dir>]
+ *   node assets/selftest/harness-selftest.mjs [--fixture F1..F47] [--keep] [--project-root <dir>]
  * 退出码：0=全过；1=有夹具失败；2=用法/环境错误。
  *
  * 设计：在临时项目里真跑库脚本（phase-a-init / harness-verify / harness hook / contract-drift），
@@ -29,14 +29,15 @@ const onlyFixture = argVal('--fixture');
 const keep = argv.includes('--keep');
 const explicitRoot = argVal('--project-root');
 
-function run(file, args, { cwd, input } = {}) {
+function run(file, args, { cwd, input, env } = {}) {
   const r = spawnSync(process.execPath, [file, ...args], {
     cwd: cwd || LIB_ROOT, input: input ?? undefined, encoding: 'utf8', timeout: 120000,
+    env: env ? { ...process.env, ...env } : undefined,
   });
   return { code: r.status, stdout: r.stdout || '', stderr: r.stderr || '', err: r.error };
 }
-function hook(proj, sub, payload) {
-  return run(path.join(proj, '.qoder', 'scripts', 'harness.mjs'), ['hook', sub], { cwd: proj, input: JSON.stringify(payload) });
+function hook(proj, sub, payload, env) {
+  return run(path.join(proj, '.qoder', 'scripts', 'harness.mjs'), ['hook', sub], { cwd: proj, input: JSON.stringify(payload), env });
 }
 function write(p, content) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, content); }
 function read(p) { return fs.readFileSync(p, 'utf8'); }
@@ -58,7 +59,7 @@ console.log(`[selftest] lib=${LIB_ROOT}\n[selftest] proj=${PROJ} node=v${major}\
 const want = (f) => !onlyFixture || onlyFixture === f;
 
 try {
-  /* 单夹具运行（--fixture F2..F46）时先自动完成一次阶段 A 初始化：
+  /* 单夹具运行（--fixture F2..F47）时先自动完成一次阶段 A 初始化：
    * 依赖已初始化项目的夹具（如 F4 需要 .qoder/scripts/contract-drift.mjs）在独立进程里才有可测项目；
    * 全量运行时 F1 会自己执行初始化，这里跳过以免重复。 */
   if (!want('F1')) {
@@ -735,6 +736,63 @@ try {
       const hit = /过期|reviewedAt/.test((neg.stdout || '') + (neg.stderr || ''));
       const ok = pos.code === 0 && neg.code === 1 && hit;
       record('F46 来源锁覆盖与新鲜度', ok, `正=exit${pos.code} 负=exit${neg.code}(期望1) 拦截过期=${hit}`);
+    } finally { fs.rmSync(td, { recursive: true, force: true }); }
+  }
+
+  // F47 对话记录镜像 conversation-log（记录/脱敏/幂等/兜底/关闭/30 天清理/防撞名）
+  if (want('F47')) {
+    const logDir = path.join(PROJ, '.qoder', 'logs', 'conversation');
+    const td = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-f47-'));
+    try {
+      const transcript = path.join(td, 'transcript.jsonl');
+      const sid = 'sess-1234567890abcdef';
+      write(transcript, [
+        { type: 'user', timestamp: '2026-12-31T10:00:00Z', message: { role: 'user', content: '帮我看看配置 "password": "hunter2" password: string token: plainsecret123 私钥 -----BEGIN PRIVATE KEY-----MIIEtest-----END PRIVATE KEY----- 链接 postgres://admin:supersecret@db.local/app 令牌 eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.signature123' } },
+        { type: 'assistant', timestamp: '2026-12-31T10:00:01Z', message: { content: [{ type: 'text', text: '好的，开始检查。' }, { type: 'tool_use', id: 't1', name: 'Read', input: { file_path: '/x/a.txt' } }] } },
+        { type: 'user', timestamp: '2026-12-31T10:00:02Z', message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'ok done', is_error: false }] } },
+        { type: 'assistant', timestamp: '2026-12-31T10:00:03Z', message: { content: [{ type: 'text', text: '检查完成。' }] } },
+      ].map(x => JSON.stringify(x)).join('\n') + '\n');
+      const baseEvt = { transcript_path: transcript, session_id: sid, cwd: PROJ, model: 'm1', hook_event_name: 'Stop' };
+      const r1 = hook(PROJ, 'conversation-log', baseEvt);
+      const mdFiles1 = fs.existsSync(logDir) ? fs.readdirSync(logDir).filter(n => n.endsWith('.md')) : [];
+      const mdPath = mdFiles1.length ? path.join(logDir, mdFiles1[0]) : '';
+      const md1 = mdPath ? read(mdPath) : '';
+      const clean = r1.code === 0 && r1.stdout === '' && r1.stderr === '' && md1.includes('轮 1') && md1.includes('Read') && md1.includes('检查完成')
+        && md1.includes('password: string') && !md1.includes('hunter2') && !md1.includes('supersecret') && !md1.includes('plainsecret123')
+        && !md1.includes('MIIEtest') && !md1.includes('signature123');
+      const size1 = mdPath ? fs.statSync(mdPath).size : -1;
+      const r2 = hook(PROJ, 'conversation-log', baseEvt);
+      const size2 = mdPath ? fs.statSync(mdPath).size : -2;
+      fs.appendFileSync(transcript, JSON.stringify({ type: 'user', timestamp: '2026-12-31T10:05:00Z', message: { role: 'user', content: '第二轮' } }) + '\n');
+      const r3 = hook(PROJ, 'conversation-log', { ...baseEvt, hook_event_name: 'UserPromptSubmit' });
+      const size3 = mdPath ? fs.statSync(mdPath).size : -3;
+      fs.appendFileSync(transcript, JSON.stringify({ type: 'assistant', timestamp: '2026-12-31T10:05:02Z', message: { content: [{ type: 'text', text: '继续处理' }] } }) + '\n');
+      const r4 = hook(PROJ, 'conversation-log', baseEvt);
+      const md4 = mdPath ? read(mdPath) : '';
+      fs.appendFileSync(transcript, JSON.stringify({ type: 'user', timestamp: '2026-12-31T10:06:00Z', message: { role: 'user', content: '关闭测试' } }) + '\n');
+      const rOff = hook(PROJ, 'conversation-log', baseEvt, { CONVERSATION_LOG: 'off' });
+      const mdOff = mdPath ? read(mdPath) : '';
+      const oldMd = path.join(logDir, '2020-01-01_old.md');
+      write(oldMd, '# old\n');
+      const oldTime = new Date(Date.now() - 31 * 86400 * 1000);
+      fs.utimesSync(oldMd, oldTime, oldTime);
+      const oldState = path.join(logDir, '.state', 'oldstate.json');
+      write(oldState, '{}');
+      fs.utimesSync(oldState, oldTime, oldTime);
+      const rPrune = hook(PROJ, 'conversation-log', baseEvt);
+      const pruned = !fs.existsSync(oldMd) && !fs.existsSync(oldState);
+      const t2 = path.join(td, 'transcript2.jsonl');
+      write(t2, JSON.stringify({ type: 'user', timestamp: '2026-12-31T10:07:00Z', message: { role: 'user', content: '第二个会话' } }) + '\n');
+      const r5 = hook(PROJ, 'conversation-log', { transcript_path: t2, session_id: 'sess-1234567890ZZZZ', cwd: PROJ, model: 'm1', hook_event_name: 'Stop' });
+      const mdFiles2 = fs.existsSync(logDir) ? fs.readdirSync(logDir).filter(n => n.endsWith('.md')) : [];
+      const noCollision = mdFiles2.length >= 2 && mdFiles2.some(n => read(path.join(logDir, n)).includes('第二个会话')) && !md1.includes('第二个会话');
+      const rNoPath = hook(PROJ, 'conversation-log', { cwd: PROJ });
+      const rBadPath = hook(PROJ, 'conversation-log', { transcript_path: path.join(td, 'nope.jsonl'), cwd: PROJ });
+      const quietBad = rNoPath.code === 0 && rNoPath.stdout === '' && rNoPath.stderr === '' && rBadPath.code === 0 && rBadPath.stdout === '' && rBadPath.stderr === '';
+      const ok = clean && r2.code === 0 && size2 === size1 && r3.code === 0 && size3 === size1 && r4.code === 0
+        && md4.includes('轮 2') && md4.includes('继续处理') && rOff.code === 0 && rOff.stdout === '' && mdOff === md4
+        && rPrune.code === 0 && pruned && r5.code === 0 && noCollision && quietBad;
+      record('F47 conversation-log 记录镜像', ok, `首记=${clean} 幂等=${size2 === size1} 兜底=${md4.includes('轮 2')} 关闭=${mdOff === md4} 清理=${pruned} 防撞名=${noCollision} 静默=${quietBad}`);
     } finally { fs.rmSync(td, { recursive: true, force: true }); }
   }
 } catch (e) {

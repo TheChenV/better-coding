@@ -86,7 +86,7 @@ node <SKILL 库根>/assets/templates/scripts/phase-a-init.mjs --project-root <�
 - `--project-root`：**必填**，除非库安装在 `<项目>/.qoder/skills/better-coding/` 形态下（此时按脚本自身位置回推三级再上溯两级推导）。显式 CWD 默认值已取消（修 M1）：不带参数从库目录运行时曾把 99 个文件写进 SKILL 自己的目录。无法确定目标项目 → `PHASE-A-COPY-FAIL:missing-project-root`，不猜
 - `--project-name`：缺省取项目根目录名（面板标题）；正式项目名确定后按 `panel-engine-rebuild.md` §8 的三步程序改标题，**不可**直接重跑完整拼接（会把 SYNC_DATA 重置为占位图并触发 Check 7a FAIL）
 - `--overwrite-customized`：显式以库版本覆盖用户定制文件；默认不覆盖
-- `--skip-panel`：**首次初始化禁用**（跳过即无面板产物）；**复跑与升级推荐加**——面板走全量拼接，不加会把已按 ARCH 推导的 `SYNC_DATA` 退回模板占位（旧内容仅另存 `.bak`，不自动回灌）。细则见 `README.md` §七「已知未修缺陷」。⚠️ 它**不**是"仅供单测"：单测复制逻辑只是它的一个用途。
+- `--skip-panel`：**首次初始化禁用**（跳过即无面板产物）；**复跑与升级推荐加**——面板走全量拼接，不加会把已按 ARCH 推导的 `SYNC_DATA` 退回模板占位（旧内容仅另存 `.bak`，不自动回灌）。细则见 `CONTRIBUTING.md` §七「已知未修缺陷」。⚠️ 它**不**是"仅供单测"：单测复制逻辑只是它的一个用途。
 - `--repush-scripts-only`：升级场景只回刷 `.qoder/scripts/`，不碰 profile / rules / docs、不拼面板，收尾写 `.qoder/logs/init.stamp` 记录回刷清单
 - **没有 `--skill-root`**：SKILL_ROOT 恒由脚本自身 `realpath` 回推（脚本位于 `<库根>/assets/templates/scripts/`），不接受参数覆盖。不用 `process.cwd()`、也不用 `argv[1]`——两者都可能被调用目录或符号链接欺骗（旧 `.sh` 用不带 `-P` 的 `pwd` 即栽在这上面）
 
@@ -184,7 +184,7 @@ target 侧使用**换名前的虚拟视图**（磁盘现存 ∪ 本次计划写�
 
 - [ ] `.qoder/settings.json` 的 PreToolUse 数组含 `matcher: "AskUserQuestion"` 条目（ask-card-guard 已注册，配套规则 ask-card-option-quality.md）——Check 5 只校事件级键存在性，不校 matcher
 - [ ] `assets/templates/harness-profile.template.json` 已作为 profile 生成源（库侧流程约束：改字段先改模板，不在文档维护第二份 JSON）
-- [ ] **无静默覆盖 + 报告形状核验（v9.6.1）**：脚本侧不变——`phase-a-init` 的 stdout 仍必须如实输出 `customized_skipped`、`profile_preserved`、`stubs` 三项。会话侧按 `A.5-①/②` 六槽核对，**不再核对任何"固定文案"**（固定首屏已作废）：① 结论行的符号与措辞可由「打印串 + 校验 status + 产物 stat」三件事实推出，三件没全好不得出现 `✅`；② 结构树里**每一项都能被 `stat` 证实**，磁盘没有的不得出现；③ 「没做成的事」条数 == 校验的 SKIP+WARNING 行数 + 应落盘差集数（去重后须数得回来），且不得写成"全部通过"；④ 排版过 `A.5-⑤` 五条（树进 `text` 围栏、无导语、12 个禁用 token 命中 0 次——比对前先剔白名单字面、不给门禁道数）；⑤ `.qoder/logs/init-report.md` 已落盘且五节齐。首次初始化前两项应为 0/false、`stubs` 应为 0，属正常；**三项计数不得因"看起来正常"而从明细里省略**（不变式 K3：换形状不减披露）
+- [ ] **无静默覆盖 + 报告形状核验（v9.6.1）**：脚本侧不变——`phase-a-init` 的 stdout 仍必须如实输出 `customized_skipped`、`profile_preserved`、`stubs` 三项。会话侧按 `A.5-①/②` 六槽核对，**不再核对任何"固定文案"**（固定首屏已作废）：① 结论行的符号与措辞可由「打印串 + 校验 status + 产物 stat」三件事实推出，三件没全好不得出现 `✅`；② 结构树里**每一项都能被 `stat` 证实**，磁盘没有的不得出现；③ 「没做成的事」条数 == 校验的 SKIP+WARNING 行数 + 应落盘差集数（去重后须数得回来），且不得写成"全部通过"；④ 排版过 `A.5-⑤` 五条（树进 `text` 围栏、无导语、13 个禁用 token 命中 0 次——比对前先剔白名单字面、不给门禁道数）；⑤ `.qoder/logs/init-report.md` 已落盘且五节齐。首次初始化前两项应为 0/false、`stubs` 应为 0，属正常；**三项计数不得因"看起来正常"而从明细里省略**（不变式 K3：换形状不减披露）
 - [ ] **白话覆盖判据已 PASS**：`report_reason_coverage` 一行不得是 FAIL 或 SKIP——它保证 18 种失败/未完成态每一样都有一句人话说法（`A.5-④`），漏哪条它点名哪条
 - [ ] profile 包含 appType 字段（Full-Stack/Backend-Only）与 `iterateBranch`（环节 9 分支）——Check 3 只校顶层必建字段，不下钻子字段
 - [ ] `docs/prd/`、`docs/arch/`、`docs/spec/` 目录已创建（docs/spec/ 采用「一功能一目录」`NNN-slug/` 约定，兼容旧扁平文件）
@@ -223,6 +223,7 @@ target 侧使用**换名前的虚拟视图**（磁盘现存 ∪ 本次计划写�
 > **只有「阶段 A 首次同步 + 空项目」这一种组合允许步骤 1 的确定性动作由脚本代做；其余任何触发事件命中时，仍按 `live-refresh.md` 细则完整执行——`skipRender` 未覆盖的任一区必须全量重渲，`derivable` 中不在 `scriptedFirstSync` 内的项仍由 AI 填并标来源。**
 > **v9.3.0 S5 的渲染范围收敛保留**：`skipRender` 内的分区（空项目上的手册 workflow 区、无 ARCH 时的面板三段图）不重渲，只写一行「无可绑定内容（依据：reason 字段）」——省的是重渲，不是判据。
 > ⚠️ **已删除的旧理由**（v9.4.0 S6）：原文要求"即使初始化时无项目信息也必须完整执行 3 步同步，为了建立『同步 = 3 步全做』的执行模式"。该动机不再靠初态陪跑兑现——真正的驱动力是三处已在场的机制：`harness-continuous-sync` 的 6 类强制检查点、sync-detector 钩子的新文档提示、`live_profile_drift`（Check 7d）的机械位同源对账。用一次实测约 25 次工具调用的仪式去换本该由机制提供的可靠性，成本模型不成立；上面那句硬约束才是防"以后都能省"的承担者。
+> **kernel 接线边界**：阶段 A 首次同步不调用 `kernel.mjs sync`（确定性动作由 `phase-a-init` 的 `scriptedFirstSync` 代做）；非首同步的 3 步同步按 `live-refresh.md`「同步 3 步」先调 `kernel sync --profile --archify` 再生机械位，AI 只补语义段与手册/面板渲染。
 
 ## A.4.6 首次校验（同步后验证）
 

@@ -52,7 +52,7 @@ node .qoder/scripts/build-panel.mjs \
 
 ## 3. SYNC_DATA 数据块更新（/live-refresh 同步时）
 
-**严禁对 3MB 级成品 `docs/PROJECT-LIVE.html`（实测 2,963,399 字节 / 1,631 行 / 最长行 299,852 字符）直接使用 Edit / 编辑工具 / 整体重写**（成本极高甚至失败）。同步时只再生成标记之间的数据块内容，注入交给脚本：
+**严禁对 3MB 级成品 `docs/PROJECT-LIVE.html`（约 2.96MB；2026-09-09 样本实测 2,963,399 字节 / 1,631 行 / 最长行 299,852 字符，字节数随项目名与同步数据浮动）直接使用 Edit / 编辑工具 / 整体重写**（成本极高甚至失败）。同步时只再生成标记之间的数据块内容，注入交给脚本：
 
 1. AI 生成临时数据块文件：内容 = `<!-- SYNC_DATA:BEGIN -->` 与 `<!-- SYNC_DATA:END -->` 两标记之间的完整内层（含 `<script>...</script>`），**不含**两标记行本身（脚本保留原标记，并防御性剥离误带入的标记行）。
 2. 调用脚本更新模式注入：
@@ -72,7 +72,7 @@ node .qoder/scripts/build-panel.mjs \
 
 **历史事故**：`PROJECT-LIVE.bundle.js` 曾是 **8.46MB** 明文。用 `powershell -Command "$tpl = Get-Content ...; $bundle = Get-Content ...; ..."` 内联拼接时，`$bundle` 变量在 **-Command 参数解析阶段**就被展开为 8MB 文本内联到命令行，超出 PowerShell 解析限制，报 `MissingExpressionAfterToken`（缺少表达式）。
 
-**当前量级（2026-09-09 实测）**：明文引擎 2,916,204B（已不随库分发）、brotli 压缩件 545,624B（分发的那件）、项目内成品 `docs/PROJECT-LIVE.html` 2,963,399B。
+**当前量级（引擎为固定资产；成品体积随项目名与同步数据浮动）**：明文引擎 2,916,204B（已不随库分发）、brotli 压缩件 545,624B（分发的那件）、项目内成品 `docs/PROJECT-LIVE.html` 约 2.96MB（2026-09-09 样本 2,963,399B；近期复测约 2,963,684–2,963,720B）。
 
 ✅ **正确做法**：一律使用脚本执行（`.qoder/scripts/build-panel.mjs`），命令行只传路径参数；引擎载体给 `PROJECT-LIVE.bundle.js.br` 即可，解压与缓存由脚本负责。v9.0.0 起面板构建已是 Node 单实现，`process.argv` 结构上不可能把文件内容带进命令行 —— 本条禁忌的历史根因（PowerShell 参数解析期展开）随之消除，但"超大内容不进命令行"的原则对任何载体都成立。
 

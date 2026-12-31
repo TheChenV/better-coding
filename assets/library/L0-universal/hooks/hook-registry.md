@@ -22,12 +22,13 @@
 | `hook auto-finalize` | **PostToolUse** | `Write\|Edit\|NotebookEdit` | — | 10 | 否（恒 exit 0） | `tool_input.file_path` + `.qoder/harness-profile.json#maturity` | 仅当路径命中 `docs/prd/MRD*.md` 或 `docs/prd/PRD*.md`：文本级**定点**回写 `maturity.mrd/prd=true` 并前插一行 `history`（回读校验不过就整段放弃，profile 保持原样；`JSON.parse` 前先剥 BOM）；stdout 一句定稿宣告。**刻意不写**：`maturity.arch`（有前向消费者 `panel_topo_lag`，一写就自造 FAIL）、`knownDocs`（写了等于自己按掉 `sync-detector` 的提醒）、`sync.lastSyncAt` 与 footer（那是「同步真跑过」的凭证）、手册步骤状态 emoji 与 AGENTS.md 语义段（属该步清单的语义判断，撞「脚本不猜语义」）。已同步过一次时幂等跳过、不重复记 `history` |
 | `hook session-start-context` | **SessionStart** | — | — | 10 | 否 | `cwd`（回退 `QODER_PROJECT_DIR` / `QODER_PROJECT_ROOT`） | stdout `hookSpecificOutput.additionalContext`，正文 ≤1KB |
 | `hook stop-verify` | Stop | — | `asyncRewake: true` + `rewakeMessage` | 120 | 是（FAIL 唤醒；**例外见下方「唤醒例外清单」**：FAIL 集合恰为 `{live_profile_drift}`，或只有 `sync_freshness` 且同一指纹此前已唤醒过一次时，改 stdout 说明 + exit 0，不再唤醒） | 不读 stdin | 定点回写 profile 后 stdout 一行；FAIL 时 stderr 摘要 + exit 2；另写 `.qoder/logs/verify.stamp`（记的是**校验器**的退出码，与 hook 是否唤醒是两件事） |
+| `hook conversation-log` | Stop / UserPromptSubmit | — | — | 15 | 否（恒 exit 0，**零 stdout**） | `transcript_path`、`session_id`、`cwd`、`model` | 无任何 stdout/stderr；读 `transcript_path`（唯一数据源，不猜路径、不假设行类型集合）增量解析 → 追加 `.qoder/logs/conversation/<日期>_<session8>-<hash4>.md`，状态在 `.state/<hash>.json`（字节偏移）；日志与状态保留 30 天后自动清理；`CONVERSATION_LOG=off` 可关闭，`CONVERSATION_LOG_THINKING=1` 才记思考段；脱敏为尽力而为（常见密钥/私钥/URL 凭据/JWT），勿依赖其保护敏感信息；异常写 `.state/hook-errors.log` 并静默 exit 0；单次约 60-100ms（含 Node 启动） |
 | `heartbeat` | SessionStart | — | — | 5 | 否 | 整条事件 | 无输出；落 `.qoder/logs/heartbeat.jsonl`——它是"SessionStart 到底有没有真触发"的唯一自证戳（旧版 `session-start-context` 被挪去 `UserPromptSubmit` 就是因为当年没有它证不了），不是噪声哨兵，勿删 |
 | `rules-stamp` | InstructionsLoaded | — | — | 5 | 否 | `file_path`、`memory_type`、`load_reason`、`globs`、`trigger_file_path` | 无输出；落 `.qoder/logs/rules.stamp`（E11 集合差的证据源）。**它同时是"什么真进了常驻上下文"的唯一可靠清点**：一行 = 一个被加载的文件，`load_reason` 区分 `compact`/会话开场/按需触发，比人工数规则清单准 |
 
 ## 与技术栈相关的填充点（阶段 B）
 
-`block-dangerous` / `audit-log` / `stop-verify` / `sync-detector` / `ask-card-guard` / `auto-finalize` / `constitution-guard` 与技术栈无关，默认启用。
+`block-dangerous` / `audit-log` / `stop-verify` / `sync-detector` / `ask-card-guard` / `auto-finalize` / `constitution-guard` / `conversation-log` 与技术栈无关，默认启用。
 `post-edit-format`（ts/js/json/css/html→prettier、py→black 否则 ruff、go→gofmt、java→不动）、
 `pre-commit-lint`（Node 需 `package.json` + 本地 eslint；Python 需 `pyproject.toml` 或 `requirements.txt` + ruff；Go 需 `go.mod` + golangci-lint；Java 需 `pom.xml` + mvn，**首个命中即止**）、
 `pre-push-test`（Node `npm test`、Python pytest、Go `go test ./...`、Java mvn）由入口自行探测项目栈，**探测不到即显式打印"跳过（不阻断）"**，不静默放行。
